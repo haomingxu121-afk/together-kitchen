@@ -1,0 +1,113 @@
+{
+  "tag": "archive-step3",
+  "filename": "一起厨房.zip",
+  "bytes": 2707346544,
+  "sha256": "6414b76c9a0c9c97021d9930ff36304cbe0e24957f33116dadfb37c5f7f4c3cb",
+  "parts": [
+    {
+      "name": "together-kitchen.zip.001",
+      "bytes": 134217728,
+      "sha256": "7a40787e2f913b5ec49b18aef4716bcad7a22df7de346edf1b619d650028ed15"
+    },
+    {
+      "name": "together-kitchen.zip.002",
+      "bytes": 134217728,
+      "sha256": "9ae3be97a38e401f3749f258c3a2c95ca4a8865c70a2f8d793f57f86398a2bae"
+    },
+    {
+      "name": "together-kitchen.zip.003",
+      "bytes": 134217728,
+      "sha256": "0756c8eb2613899c6e9e768557d4d54ee05a6962447a59e5f9c53e323e79d73d"
+    },
+    {
+      "name": "together-kitchen.zip.004",
+      "bytes": 134217728,
+      "sha256": "be60b84323a374e5b12071fafe10d584586fb46f073cddc74bb9e8400cd8ccc2"
+    },
+    {
+      "name": "together-kitchen.zip.005",
+      "bytes": 134217728,
+      "sha256": "e6c5c270a0cf423025d8140965253bcb87cc37124ed477a4fb2cea84d83fff58"
+    },
+    {
+      "name": "together-kitchen.zip.006",
+      "bytes": 134217728,
+      "sha256": "9b7830499378d199e6ebf5e9053303e990f01cf279bdf7d72c8ba8c11bbb9788"
+    },
+    {
+      "name": "together-kitchen.zip.007",
+      "bytes": 134217728,
+      "sha256": "eab008e71be1c11de27e52f8f8148b945d0077d6f4c85305add6d5acafa5bdca"
+    },
+    {
+      "name": "together-kitchen.zip.008",
+      "bytes": 134217728,
+      "sha256": "65ed398edbf8c393d5db4034b3e23528c00be542218e023ee11b48554bc7e734"
+    },
+    {
+      "name": "together-kitchen.zip.009",
+      "bytes": 134217728,
+      "sha256": "5a11f84f877cea7323263c6999736ea8e18d3679cdf9235c738f0d59c3ca99a4"
+    },
+    {
+      "name": "together-kitchen.zip.010",
+      "bytes": 134217728,
+      "sha256": "7cf9db36d1808d118ed92c59f15b98d152849e8d7c21b58dae8dc412c74475ee"
+    },
+    {
+      "name": "together-kitchen.zip.011",
+      "bytes": 134217728,
+      "sha256": "ed0ba476310a6cb553d5256938e9d25b585effc62a6691c556f2e7ebf557abcb"
+    },
+    {
+      "name": "together-kitchen.zip.012",
+      "bytes": 134217728,
+      "sha256": "dee77f85d2aeb47e7127832e8afc74f20baec2f9f103599d373d3ccf5135be0a"
+    },
+    {
+      "name": "together-kitchen.zip.013",
+      "bytes": 134217728,
+      "sha256": "f441d585dbdcaa7af461d2ad1dc61ed844377a8ae7fc90bcd1207779c4a1e28c"
+    },
+    {
+      "name": "together-kitchen.zip.014",
+      "bytes": 134217728,
+      "sha256": "6ab70e6c13d2931b948513b3619f235ac0026356cdba25dbcb53cbf1c838c1d9"
+    },
+    {
+      "name": "together-kitchen.zip.015",
+      "bytes": 134217728,
+      "sha256": "d121a86c967f52219021fdf11b7976e058303d50b86fd5ecf225587e583f7359"
+    },
+    {
+      "name": "together-kitchen.zip.016",
+      "bytes": 134217728,
+      "sha256": "7b5fe98c44ce6d2487e059bf0e61885e74acd46c7557c8b4402a2ef54cd31aa5"
+    },
+    {
+      "name": "together-kitchen.zip.017",
+      "bytes": 134217728,
+      "sha256": "7ec068ff9b5f6dbe576ca551b05e8dc1b2263e2056541388cccb70b352beac64"
+    },
+    {
+      "name": "together-kitchen.zip.018",
+      "bytes": 134217728,
+      "sha256": "36cc04cdff7e7779b026f553b1190dfe5c24d5d0ed8859149c975d9db35c652c"
+    },
+    {
+      "name": "together-kitchen.zip.019",
+      "bytes": 134217728,
+      "sha256": "0c6c7cee28c7f44c86efde306d15986c76089ae3a75766d6f4632491f42cede9"
+    },
+    {
+      "name": "together-kitchen.zip.020",
+      "bytes": 134217728,
+      "sha256": "3a2eafa11fad6c20241498af6dee3f01d2f13bfcb5e1319f995312eb5049618c"
+    },
+    {
+      "name": "together-kitchen.zip.021",
+      "bytes": 22991984,
+      "sha256": "4f766a83059793b969aa7698c543ca966c098eb251b9a8470b5933ea40c94803"
+    }
+  ]
+}
