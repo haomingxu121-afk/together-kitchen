@@ -1,0 +1,1808 @@
+/* ==========================================================================
+   theme-ghibli-apple.css · 第一部分：全局基础与系统性修复
+   --------------------------------------------------------------------------
+   加载位置：放在 opus-styles-clean.css 之后，作为最后一个样式表加载。
+   开关：在 <html> 上加 class="ga-theme"；去掉这个类即整体回滚。
+
+   两种前缀写法（都以 html.ga-theme 开头，回滚方式相同）：
+   · html.ga-theme ……            定点修正，需要压过原规则时用。
+   · :where(html.ga-theme) ……    基线修正。:where 不增加权重，所以只压过
+                                  同权重的原始基线规则，不会压过原样式里
+                                  更具体的场景规则（如 .tray-go .primary）。
+   本文件不处理元素重叠、裁切、层级错位，这些归工程侧。
+   ========================================================================== */
+
+
+/* A. 变量 ================================================================ */
+
+/* 原样式里 #studio 另有一套近似色（#f6efde、#fffbef、#ccbea2 等），
+   这里把两套统一成同一组值；--plum 在 #studio 里是锈红，不动。 */
+html.ga-theme,
+html.ga-theme #studio {
+  --paper: #f7f4e9;
+  --card: #fffdf5;
+  --ink: #242e26;
+  --pine: #244b39;
+  --moss: #45634b;
+  --tomato: #ab452f;
+  --broth: #efd9a4;
+  --line: #d9d4bf;
+  --muted: #626757;
+}
+
+html.ga-theme {
+  --line-soft: rgba(217, 212, 191, .5);          /* var(--line) 的一半浓度 */
+  --shadow-soft: 0 10px 28px rgba(36, 46, 38, .08);
+  --r-card: 20px;
+  --r-tag: 10px;
+  --r-pill: 999px;
+  --r-control: 12px;                             /* 主次按钮专用 */
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  html.ga-theme {
+    --line-soft: color-mix(in srgb, var(--line) 50%, transparent);
+  }
+}
+
+
+/* B. 折叠三角 ============================================================ */
+
+html.ga-theme summary {
+  list-style: none;
+}
+
+html.ga-theme summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 统一细线折角：收起朝右，展开朝下（旋转 90 度）。
+   排除三个菜单型 summary：聊天抽屉「⋯」、音量菜单、头像菜单。 */
+html.ga-theme summary:not(.pet-menu > summary, .vol-menu > summary, .mast-menu > summary)::after {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: .5em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: .65;
+  transform: translateY(-2px) rotate(-45deg);
+  transition: transform var(--motion-state) var(--motion-ease);
+}
+
+html.ga-theme details[open] > summary:not(.pet-menu > summary, .vol-menu > summary, .mast-menu > summary)::after {
+  transform: translateY(-4px) rotate(45deg);
+}
+
+/* 调料折叠行原本用 ::before 画 ▸ ▾，换成统一折角 */
+html.ga-theme .staple-shelf summary::before {
+  content: none;
+}
+
+/* .diy-dex 的 summary 是三列网格，给折角留出第四列并靠右 */
+html.ga-theme .diy-dex summary {
+  grid-template-columns: auto minmax(60px, 160px) auto 1fr;
+}
+
+html.ga-theme .diy-dex summary::after {
+  justify-self: end;
+}
+
+/* 带框折叠条：同一圆角、同一内边距、整条可点、折角靠右 */
+html.ga-theme :is(.diy-import, .jr-source-book, .sweet-presets, .legacy-book, .gd-rules, .diy-dex) {
+  margin: 12px 0;
+  padding: 0 18px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  box-shadow: none;
+}
+
+html.ga-theme :is(.diy-import, .jr-source-book, .sweet-presets, .legacy-book, .gd-rules, .diy-dex)[open] {
+  padding-bottom: 16px;
+}
+
+html.ga-theme :is(.diy-import, .jr-source-book, .sweet-presets, .legacy-book, .gd-rules) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: auto;
+  min-height: 52px;
+  margin: 0;
+  padding: 0;
+  color: var(--pine);
+  font: 700 15px/1.4 var(--sans);
+  cursor: pointer;
+}
+
+html.ga-theme .diy-dex > summary {
+  min-height: 52px;
+  padding: 0;
+}
+
+/* 甜品图鉴保留梅色作为分类色，只统一形状 */
+html.ga-theme .diy-dex {
+  background: #fdf7f9;
+  border-color: #ecdbe2;
+}
+
+/* 菜园里的折叠条跟随菜园自己的变量，暗色模式下不会变成白底 */
+html.ga-theme #garden-root .gd-rules {
+  background: var(--gd-paper);
+  border-color: var(--gd-border);
+}
+
+html.ga-theme #garden-root .gd-rules > summary {
+  color: var(--gd-text);
+}
+
+
+/* C. 字体 ================================================================ */
+
+/* 没有声明字体、靠继承拿到无衬线的 h1 h2 一律补成衬线。
+   权重为零，不会覆盖任何已有的字体声明。 */
+:where(html.ga-theme) :where(h1, h2) {
+  font-family: var(--serif);
+}
+
+/* 已知三处不一致 */
+html.ga-theme .fp-heading h2,
+html.ga-theme .fp-preset-head h3,
+html.ga-theme .gd-heading h1 {
+  font-family: var(--serif);
+}
+
+html.ga-theme .diy-daily :is(h2, h3, header > b, header > strong) {
+  color: var(--pine);
+  font-family: var(--serif);
+  font-weight: 750;
+}
+
+/* 动作按钮、表单、小标签改回无衬线。
+   按钮里的标题级文字保留衬线：做法双卡主标题、流程条步骤名、甜品图鉴条。 */
+html.ga-theme .tray-go :is(.primary, .secondary),
+html.ga-theme .friend-studio .friend-write :is(input, textarea) {
+  font-family: var(--sans);
+}
+
+html.ga-theme :is(
+  .tray-in h2 small,
+  .tray-cells li b,
+  .tray-tag,
+  .tray-info h3,
+  .tray-sweet,
+  .tray-balance button,
+  .dine-sweet-seat,
+  .guide-tab i,
+  .kg-step,
+  .jr-stack b,
+  .gd-seed-ghost,
+  .gd-marker
+) {
+  font-family: var(--sans);
+}
+
+/* 等宽数字：倒计时、克数、份量、券数、星数 */
+html.ga-theme :is(
+  .dose-values b,
+  [data-dose-value],
+  .fp-amount-wrap input,
+  .buy-row b,
+  .purchase-meta b,
+  .preview-time,
+  .taste-signal b,
+  .sum-stats,
+  .meal-schedule,
+  #meal-at,
+  .mc-header span,
+  .mc-card small,
+  .mc-card [data-count],
+  .mc-dose,
+  .tray-tag,
+  .diy-hero-score b,
+  .lib-stat b,
+  .gd-wallet b
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* D. 焦点 ================================================================ */
+
+/* 脚本为读屏移过去的标题焦点：键盘态下也不画框 */
+html.ga-theme :is(h1, h2, h3)[tabindex="-1"]:focus-visible,
+html.ga-theme :is(
+  .diy-hero h1,
+  .diy-level-head h1,
+  .page-heading h1,
+  .choice-title h1,
+  .fp-heading h2,
+  #hub-title,
+  #main-content
+):focus-visible {
+  outline: 0;
+}
+
+/* 可操作控件：统一 2px 苔绿外框、3px 偏移 */
+html.ga-theme :is(#studio, #studio-dialog, .pet-chat, .meal-console, .board-flavor-dialog)
+  :is(a, button, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 3px;
+}
+
+/* 深色底上的控件：苔绿看不见，改用暖黄 */
+html.ga-theme #studio .mast :is(a, button, summary):focus-visible,
+html.ga-theme #studio .cook-mode button:focus-visible,
+html.ga-theme #studio .mode-options .mode-card:focus-visible {
+  outline-color: var(--broth);
+}
+
+/* 画面里的可点元素自带焦点表现，恢复原样 */
+html.ga-theme #studio :is(.gd-bed, .diy-ticket, .dine-plate):focus-visible {
+  outline: 0;
+}
+
+html.ga-theme #studio #gd-life .gl-actor:focus-visible {
+  outline: 2px solid #fff4cd;
+  outline-offset: 0;
+}
+
+html.ga-theme #studio .table-plate:focus-visible {
+  outline-offset: 6px;
+}
+
+
+/* E. 滚动条 ============================================================== */
+
+/* 只在桌面端处理；手机上是系统浮层滚动条，原样式已隐藏筛选条的滚动条。
+   Chrome 121 以后，只要设了 scrollbar-width/color，::-webkit-scrollbar
+   就会失效，所以先复位标准属性，再画 4px 细条。 */
+@media (min-width: 761px) {
+  html.ga-theme :is(.filter-tabs, .ingredient-grid) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  html.ga-theme :is(.filter-tabs, .ingredient-grid)::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  html.ga-theme :is(.filter-tabs, .ingredient-grid)::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  html.ga-theme :is(.filter-tabs, .ingredient-grid)::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: var(--r-pill);
+  }
+
+  /* Firefox 没有 ::-webkit-scrollbar，用标准属性兜底（最细只能到 thin） */
+  @supports not selector(::-webkit-scrollbar) {
+    html.ga-theme :is(.filter-tabs, .ingredient-grid) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+    }
+  }
+}
+
+
+/* F. 卡片与按钮基线 ======================================================= */
+
+/* 卡片：纸底、20px 圆角、半浓度细线、柔和弥散阴影。
+   用 :where 前缀，原样式里的状态规则（如 .mc-card[data-state=done]）照常生效。 */
+:where(html.ga-theme) :is(
+  .plan-box,
+  .mc-card,
+  .diy-chapter,
+  .diy-daily,
+  .jr-ledger,
+  .book-card,
+  .prep-card,
+  .preview-card
+) {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-soft);
+}
+
+/* 原样式用 #studio 给这两类卡加了深一档的边框和两层阴影，需要同权重压回 */
+:where(html.ga-theme) #studio :is(.prep-card, .preview-card) {
+  border-color: var(--line-soft);
+  box-shadow: var(--shadow-soft);
+}
+
+/* 案板选项卡下的「处理食材」面板本身是外框的一部分，不能再套一层卡片 */
+html.ga-theme #studio .board-v31 .board-tabs + .board-work-area > .prep-card {
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+
+/* 菜园侧栏：只改形状和阴影，颜色继续走菜园变量（暗色模式安全） */
+:where(html.ga-theme) .gd-shed {
+  border-color: var(--gd-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-soft);
+}
+
+/* 主按钮：最高、最实 */
+:where(html.ga-theme) .primary {
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: var(--r-control);
+}
+
+/* 次按钮：同圆角、矮一档 */
+:where(html.ga-theme) .secondary {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--r-control);
+}
+
+/* 文字按钮：无底色，悬停才出浅底 */
+:where(html.ga-theme) .text-btn {
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: var(--r-tag);
+  transition: opacity var(--motion-touch) var(--motion-ease);
+}
+
+/* 按压态：主次按钮轻微缩小；主按钮的厚底阴影压平；文字按钮变淡 */
+html.ga-theme #studio :is(.primary, .secondary):enabled:active {
+  scale: .97;
+}
+
+html.ga-theme #studio .primary:enabled:active {
+  box-shadow: none;
+  transform: none;
+}
+
+html.ga-theme #studio .secondary:enabled:active {
+  background: #e9eddd;
+}
+
+html.ga-theme .text-btn:enabled:active {
+  opacity: .6;
+}
+
+/* 手机：所有按钮最小点击高度 44px（压过原样式里各场景的 38px、40px） */
+@media (max-width: 760px) {
+  html.ga-theme #studio :is(.primary, .secondary, .text-btn) {
+    min-height: 44px;
+  }
+}
+
+
+/* 减少动态效果 ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html.ga-theme summary::after,
+  html.ga-theme .text-btn {
+    transition: none;
+  }
+
+  html.ga-theme #studio :is(.primary, .secondary):enabled:active {
+    scale: none;
+  }
+}
+
+
+/* ==========================================================================
+   需要在真机上确认的规则
+   --------------------------------------------------------------------------
+   1. A 统一色板：#studio 内的纸色、边线、松绿、番茄红会略微变化
+      （#f6efde→#f7f4e9、#ccbea2→#d9d4bf 等），页面会显得稍冷、稍淡。
+      不满意就删掉 A 段选择器里的「html.ga-theme #studio」一行。
+   2. C 衬线体：--serif 是楷体优先，项目没有内嵌字体。iPhone 和安卓上
+      很可能回退成宋体或思源宋体，需要两台真机各看一眼首页和案板。
+   3. C 每日一单标题：模板里 dailyCard 是插槽，我按 h2、h3、header 下的
+      b 或 strong 猜了标签。请工程侧确认实际元素。
+   4. B 折叠条：截图里「看山的甜品点单」「甜品图鉴 · 1/33」两条的外层类名
+      在模板和插槽里都没有出现，本轮只拿到统一折角，没拿到统一外框。
+      请工程侧告知类名，下一轮补上。
+   5. B 折角选择器用了 :not() 里放组合选择器（.pet-menu > summary）。
+      Safari 9+、Chrome 88+、Firefox 84+ 支持，更老的浏览器会整条失效，
+      退化为无折角，不会出错。
+   6. D 焦点：「看山挑战」标题的黑框按 :focus-visible 处理。如果点鼠标
+      进入页面后仍出现黑框，说明那个 h1 没有 tabindex="-1"，请工程侧补上。
+   7. D 焦点：菜园畦块、挑战小票、餐桌盘子我恢复成了原来的焦点表现，
+      请用 Tab 键在这三处各走一遍，确认焦点可见。
+   8. E 滚动条：桌面端 Chrome、Safari 是 4px；Firefox 只能做到 thin
+      （约 8px）。手机端没有改动。
+   9. F 卡片：.jr-ledger 原来是偏黄的 #f4f0df 底，现在统一成卡片纸色，
+      与下方日记页的区分会变弱，第二轮做日记时再看。
+   10. F 按钮：手机上 .text-btn 最小高度 44px，会把采购清单里的
+      「查看用量」、案板对比行等小链接所在的行撑高，请确认可接受。
+   11. 暗色模式：原样式有部分暗色规则（菜园、顶栏会变深）。本文件只保证
+      菜园部分跟随暗色；其余卡片沿用纸色，与原 #main-content 在暗色下仍用
+      纸色的做法一致。
+   ========================================================================== */
+
+
+/* ##########################################################################
+   第二部分：页面升级
+   沿用第一部分的覆盖方式；手机断点 760px；不修重叠裁切；
+   动画只动 transform 和 opacity，并复用原样式已有的关键帧（glow、steam、
+   kitchen-menu），本部分不新增 @keyframes。
+   ########################################################################## */
+
+
+/* 1. 顶栏 ================================================================ */
+
+/* 当前步：纸色实心胶囊 */
+html.ga-theme #studio .step-tab[aria-current] {
+  color: var(--pine);
+  background: var(--card);
+}
+
+/* 其余两步：降一档对比，但副标题保持可读（原 #c3d0b8 在深绿上发灰） */
+html.ga-theme #studio .step-tab:not([aria-current]) b {
+  color: #e6eddb;
+}
+
+html.ga-theme #studio .step-tab:not([aria-current]) small {
+  color: #d3ddc7;
+  font-size: 12px;
+}
+
+html.ga-theme #studio .step-tab:not([aria-current]):not(.is-done) i {
+  color: #e6eddb;
+  border-color: rgba(230, 237, 219, .55);
+}
+
+/* 头像菜单 */
+html.ga-theme #studio .mast-menu {
+  position: relative;
+  flex: none;
+  margin-left: 10px;
+}
+
+html.ga-theme #studio .mast-menu > summary {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid var(--broth);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+html.ga-theme #studio .mast-menu > summary img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+html.ga-theme #studio .mast-menu-list {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 50;
+  display: grid;
+  gap: 2px;
+  min-width: 220px;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-soft), 0 2px 6px rgba(36, 46, 38, .08);
+  transform-origin: 100% 0;
+}
+
+html.ga-theme #studio .mast-menu[open] > .mast-menu-list {
+  animation: kitchen-menu var(--motion-state) var(--motion-ease);
+}
+
+html.ga-theme #studio .mast-menu-list > :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--pine);
+  font: 650 15px/1.3 var(--sans);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: var(--r-control);
+}
+
+html.ga-theme #studio .mast-menu-list > :is(button, a):hover {
+  background: var(--leaf-paper);
+}
+
+@media (max-width: 760px) {
+  /* 一行：品牌图标、三步流程条、头像菜单 */
+  html.ga-theme #studio .mast .mast-in {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-height: 54px;
+    padding: 6px 10px;
+  }
+
+  html.ga-theme #studio .mast .brand {
+    flex: none;
+    margin-right: 0;
+  }
+
+  html.ga-theme #studio .mast .brand b {
+    display: none;
+  }
+
+  html.ga-theme #studio .mast nav.mainline {
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  html.ga-theme #studio .mainline li + li::before {
+    width: 10px;
+    margin: 0 2px;
+  }
+
+  html.ga-theme #studio .step-tab {
+    gap: 5px;
+    min-height: 40px;
+    padding: 4px 9px 4px 4px;
+  }
+
+  html.ga-theme #studio .step-tab small {
+    display: none;
+  }
+
+  html.ga-theme #studio .step-tab b {
+    font-size: 14px;
+  }
+
+  /* 窄屏只留头像菜单；三个一级入口由工程侧渲染进菜单顶部 */
+  html.ga-theme #studio .mast nav.mast-side {
+    flex: none;
+    flex-wrap: nowrap;
+    margin-left: 0;
+  }
+
+  html.ga-theme #studio .mast nav.mast-side > :not(.mast-menu) {
+    display: none;
+  }
+
+  html.ga-theme #studio .mast-menu {
+    margin-left: 0;
+  }
+
+  html.ga-theme #studio .mast-menu-list {
+    width: min(260px, calc(100vw - 20px));
+  }
+}
+
+
+/* 2. 做法双卡 ============================================================ */
+
+/* 双卡沉到视口下三分之一，上方让给夜景 */
+html.ga-theme #main-content[data-room="choose"] .mode-choice {
+  align-content: end;
+  padding-bottom: clamp(32px, 9vh, 88px);
+}
+
+html.ga-theme .mode-choice .choice-body {
+  width: min(100%, 712px);
+}
+
+/* 标题缩成一张小纸条 */
+html.ga-theme .mode-choice .choice-title {
+  gap: 10px;
+  margin: 0 auto 16px;
+  padding: 10px 20px 10px 12px;
+  background: var(--card);
+  border-color: var(--line-soft);
+  border-radius: var(--r-tag);
+  box-shadow: var(--shadow-soft);
+}
+
+html.ga-theme .mode-choice .choice-title img {
+  width: 40px;
+  height: 50px;
+}
+
+html.ga-theme .mode-choice .choice-title h1 {
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+html.ga-theme .mode-choice .choice-title p {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+html.ga-theme .mode-choice .mode-options {
+  grid-template-columns: repeat(2, minmax(0, 340px));
+  justify-content: center;
+  gap: 16px;
+}
+
+/* 卡片保持不透明纸底，只缩小 */
+html.ga-theme .mode-choice .mode-options .mode-card {
+  gap: 6px;
+  min-height: 0;
+  padding: 22px 24px 22px;
+  border-bottom-width: 4px;
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-soft), 0 2px 0 rgba(36, 46, 38, .1);
+}
+
+html.ga-theme .mode-choice .mode-options .mode-card .choice-art {
+  zoom: .72;
+}
+
+html.ga-theme .mode-choice .mode-options .mode-card strong {
+  font-size: 24px;
+}
+
+html.ga-theme .mode-choice .choice-desc {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html.ga-theme .mode-choice .choice-arrow {
+  top: 16px;
+  right: 16px;
+  width: 30px;
+  height: 30px;
+}
+
+@media (max-width: 760px) {
+  html.ga-theme #main-content[data-room="choose"] .mode-choice {
+    padding: 24px 14px max(20px, env(safe-area-inset-bottom));
+  }
+
+  html.ga-theme .mode-choice .choice-title {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  html.ga-theme .mode-choice .choice-title h1 {
+    font-size: 20px;
+  }
+
+  html.ga-theme .mode-choice .mode-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  /* 横向卡：图在左，标题和说明在右，高度不超过 120px */
+  html.ga-theme .mode-choice .mode-options .mode-card {
+    justify-content: center;
+    min-height: 0;
+    max-height: 120px;
+    padding: 14px 46px 14px 104px;
+  }
+
+  html.ga-theme .mode-choice .mode-options .mode-card .choice-art {
+    zoom: 1;
+    position: absolute;
+    top: 50%;
+    left: 4px;
+    margin: 0;
+    transform: translateY(-50%) scale(.6);
+    transform-origin: 0 50%;
+  }
+
+  html.ga-theme .mode-choice .mode-options .mode-card strong {
+    font-size: 20px;
+  }
+
+  html.ga-theme .mode-choice .choice-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  html.ga-theme .mode-choice .choice-arrow {
+    top: 50%;
+    right: 12px;
+    width: 26px;
+    height: 26px;
+    transform: translateY(-50%);
+  }
+}
+
+
+/* 3. 案板 ================================================================ */
+
+/* 页头压到 96px 以内：标题、器皿切换、人数一行；带路链接在标题下 */
+@media (min-width: 761px) {
+  html.ga-theme #main-content[data-room="board"] .compact-board .board-heading {
+    grid-template-columns: auto minmax(280px, 440px) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: clamp(16px, 2.4vw, 32px);
+    row-gap: 2px;
+    min-height: 0;
+    margin: 18px 0 16px;
+    padding: 12px 22px;
+    border-radius: var(--r-card);
+  }
+
+  html.ga-theme #main-content[data-room="board"] .board-heading h1 {
+    grid-area: 1 / 1;
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  html.ga-theme #main-content[data-room="board"] .board-heading > :not(h1, .vessel-switch, .people-pick) {
+    grid-area: 2 / 1;
+    justify-self: start;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+  }
+
+  html.ga-theme #main-content[data-room="board"] .board-heading .vessel-switch {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  html.ga-theme #main-content[data-room="board"] .board-heading .people-pick {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+}
+
+@media (max-width: 760px) {
+  html.ga-theme #main-content[data-room="board"] .compact-board .board-heading {
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+    min-height: 0;
+    padding: 10px 12px;
+    border-radius: var(--r-card);
+  }
+
+  html.ga-theme #main-content[data-room="board"] .board-heading h1 {
+    grid-area: 1 / 1;
+    font-size: 24px;
+  }
+
+  html.ga-theme #main-content[data-room="board"] .board-heading .people-pick {
+    grid-area: 1 / 2;
+  }
+
+  html.ga-theme #main-content[data-room="board"] .board-heading .vessel-switch {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  html.ga-theme #main-content[data-room="board"] .board-heading > :not(h1, .vessel-switch, .people-pick) {
+    grid-area: 3 / 1 / 4 / -1;
+    justify-self: start;
+    margin: 0;
+    font-size: 12px;
+  }
+}
+
+html.ga-theme #main-content[data-room="board"] .board-heading .vessel-btn {
+  min-height: 42px;
+}
+
+/* 食材篮吸顶态：一行，搜索框加已选 */
+html.ga-theme .compact-board .board-shelf.is-stuck {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-height: 64px;
+  padding: 8px 14px;
+  border-radius: 0 0 var(--r-card) var(--r-card);
+}
+
+html.ga-theme .compact-board .board-shelf.is-stuck :is(.filter-tabs, .ingredient-grid, .pantry-none) {
+  display: none;
+}
+
+html.ga-theme .compact-board .board-shelf.is-stuck > .card-top {
+  flex: none;
+}
+
+html.ga-theme .compact-board .board-shelf.is-stuck > .card-top h2 {
+  display: none;
+}
+
+html.ga-theme .compact-board .board-shelf.is-stuck .pantry-search {
+  width: 220px;
+  margin-left: 0;
+}
+
+html.ga-theme .compact-board .board-shelf.is-stuck .board-picked {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+/* 处理食材：小标签 + 紧凑胶囊 */
+html.ga-theme .prep-card .opt-line {
+  grid-template-columns: 2.6em minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+html.ga-theme .prep-card .opt-line h3 {
+  color: var(--muted);
+  font: 600 12px/1.4 var(--sans);
+  letter-spacing: .06em;
+}
+
+html.ga-theme .prep-card .opt-line .option {
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 14px;
+  background: var(--card);
+  border-color: var(--line);
+  border-radius: var(--r-pill);
+}
+
+html.ga-theme .prep-card .opt-line .option .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+html.ga-theme .prep-card .opt-line .option[aria-pressed="true"] {
+  color: var(--pine);
+  background: var(--leaf-paper);
+  border-color: rgba(69, 99, 75, .4);
+}
+
+/* 整道菜的技法行（契约 13）：放在处理食材面板最上方，比单食材选项大一档 */
+html.ga-theme .board-work-area > .opt-line.dish-technique {
+  grid-template-columns: 2.6em minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 14px 18px 12px;
+  border-bottom: 1px dashed var(--line);
+}
+
+html.ga-theme .board-work-area > .opt-line.dish-technique h3 {
+  color: var(--muted);
+  font: 600 12px/1.4 var(--sans);
+  letter-spacing: .06em;
+}
+
+html.ga-theme .board-work-area > .opt-line.dish-technique .option {
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+  background: var(--card);
+  border-color: var(--line);
+  border-radius: var(--r-pill);
+}
+
+html.ga-theme .board-work-area > .opt-line.dish-technique .option[aria-pressed="true"] {
+  color: var(--card);
+  font-weight: 700;
+  background: var(--pine);
+  border-color: var(--pine);
+}
+
+/* 更多调节：卡片末尾一行右对齐的文字链 */
+html.ga-theme .prep-card .opt-more {
+  margin-top: 12px;
+}
+
+html.ga-theme .prep-card .opt-more > summary {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 32px;
+  color: var(--moss);
+  font: 650 13px/1.3 var(--sans);
+}
+
+html.ga-theme .prep-card .opt-more[open] > summary {
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--line);
+}
+
+/* 整道调味：收起态摘要条 */
+html.ga-theme .dose-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin: 6px 0;
+  padding: 0 16px;
+  color: var(--ink);
+  text-align: left;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-tag);
+  cursor: pointer;
+}
+
+html.ga-theme .dose-summary > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html.ga-theme .dose-summary > i {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  color: var(--moss);
+  font: normal 650 13px/1 var(--sans);
+}
+
+html.ga-theme .dose-summary > i::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-1px) rotate(-45deg);
+  transition: transform var(--motion-state) var(--motion-ease);
+}
+
+html.ga-theme .dose-summary[aria-expanded="true"] > i::after {
+  transform: translateY(-3px) rotate(45deg);
+}
+
+html.ga-theme .dose-summary:hover {
+  border-color: var(--line);
+}
+
+/* 展开后的滑杆：轨道最长 320px，数值和加减靠右 */
+html.ga-theme .dose-row {
+  grid-template-columns: 4.2em minmax(0, 320px) 1fr;
+}
+
+html.ga-theme .dose-row .dose-values {
+  justify-self: end;
+}
+
+@media (max-width: 760px) {
+  html.ga-theme .dose-row {
+    grid-template-columns: 3.7em minmax(0, 1fr) auto;
+  }
+}
+
+/* 选项卡与面板连成一体 */
+html.ga-theme .board-v31 .board-tab[aria-selected="true"] {
+  background: var(--card);
+  border-color: var(--line);
+  border-bottom-color: var(--card);
+}
+
+html.ga-theme .board-v31 .board-tabs + .board-work-area {
+  background: var(--card);
+  border-color: var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-soft);
+}
+
+html.ga-theme .board-v31 .board-tabs:has(:first-child[aria-selected="true"]) + .board-work-area {
+  border-top-left-radius: 0;
+}
+
+/* 预览卡：主按钮满宽、52px，是这一页的终点 */
+html.ga-theme #studio .preview-card .preview-actions .primary {
+  flex: 1 1 100%;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+
+/* 4. 本餐计划与整桌跟做 =================================================== */
+
+/* 采购清单：米色手撕小票，上下锯齿（与 .tk-paper 同法，沿用 --zz） */
+html.ga-theme .plan-view .plan-box:has(.purchase-item, .buy-row) {
+  --zz: 7px;
+  padding-block: calc(clamp(15px, 3vw, 28px) + var(--zz));
+  background: #fbf5e3;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--zz) * 2) 100%,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--zz) * 2) 100%;
+  -webkit-mask-composite: source-in;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--zz) * 2) 100%,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--zz) * 2) 100%;
+  mask-composite: intersect;
+}
+
+/* 小票里的条目去掉方框，改成虚线分隔 */
+html.ga-theme .plan-view .plan-box .purchase-item {
+  margin: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed rgba(98, 103, 87, .3);
+  border-radius: 0;
+}
+
+html.ga-theme .plan-view .plan-box .shop-shelf:not(details) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 已勾选：划掉、变淡、沉到本组末尾 */
+html.ga-theme .plan-view .plan-box .purchase-item:has(input:checked) {
+  order: 1;
+  opacity: .55;
+  background: none;
+}
+
+html.ga-theme .plan-view .plan-box .purchase-item:has(input:checked) .buy-row > :is(span, b) {
+  text-decoration: line-through;
+  text-decoration-color: var(--moss);
+  text-decoration-thickness: 1.5px;
+}
+
+/* 只有一道菜用到时，「查看 1 道菜的用量」降到最弱 */
+html.ga-theme .purchase-meta details:has(li:only-child) > summary {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  opacity: .8;
+}
+
+/* 整桌跟做：页面内纸质面板，没有遮罩 */
+html.ga-theme .meal-console[data-inline] {
+  position: static;
+  width: auto;
+  max-height: none;
+  margin: 16px 0;
+  padding: clamp(16px, 2.6vw, 28px);
+  overflow: visible;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-soft);
+}
+
+html.ga-theme .meal-console .mc-header {
+  margin-bottom: 12px;
+}
+
+html.ga-theme .meal-console .mc-header > div {
+  display: grid;
+  gap: 6px;
+}
+
+html.ga-theme .meal-console .mc-header span {
+  color: var(--muted);
+}
+
+html.ga-theme .meal-console .mc-up {
+  border-radius: var(--r-tag);
+}
+
+html.ga-theme .meal-console .mc-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+html.ga-theme .meal-console .mc-grid > .mc-card {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+/* 正在开火的那道：放大，湿手友好 */
+html.ga-theme .mc-card[data-state="active"]:not([data-wait="true"], :has(> .mc-wait)) {
+  flex: 2 1 420px;
+  gap: 10px;
+  padding: 20px 22px;
+}
+
+html.ga-theme .mc-card[data-state="active"]:not([data-wait="true"], :has(> .mc-wait)) h3 {
+  font-size: 22px;
+}
+
+html.ga-theme .mc-card[data-state="active"]:not([data-wait="true"], :has(> .mc-wait)) p {
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* 第一行「第 1 / 3 步 · 洗切备料」是进度，不是步骤正文 */
+html.ga-theme .mc-card[data-state="active"]:not([data-wait="true"], :has(> .mc-wait)) h3 + p {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+html.ga-theme .mc-dose {
+  color: var(--tomato);
+  font-weight: 750;
+}
+
+html.ga-theme #studio .mc-card[data-state="active"]:not([data-wait="true"], :has(> .mc-wait)) > button.secondary {
+  justify-self: stretch;
+  width: 100%;
+  min-height: 56px;
+  color: var(--card);
+  font-size: 17px;
+  font-weight: 700;
+  background: var(--pine);
+  border-color: var(--pine);
+}
+
+/* 等待中的那道：收窄，只留菜名、倒计时、一行状态 */
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) {
+  position: relative;
+  flex: 0 1 300px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  max-width: 320px;
+  padding: 14px 16px;
+}
+
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) > header,
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) > p:not([data-count]) {
+  display: none;
+}
+
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) > h3 {
+  grid-area: 1 / 1 / 2 / -1;
+  font-size: 18px;
+}
+
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) > [data-count] {
+  display: inline-flex;
+  grid-area: 2 / 1;
+  align-items: center;
+  gap: 6px;
+  color: var(--pine);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) > .mc-skip-wait {
+  grid-area: 2 / 2;
+}
+
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) > .mc-wait {
+  grid-area: 3 / 1 / 4 / -1;
+  overflow: hidden;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) > button {
+  grid-area: 4 / 1 / 5 / -1;
+  justify-self: start;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+/* 暖金慢呼吸光：阴影先画好，只动透明度（复用原有 glow 关键帧） */
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait))::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--broth), 0 0 22px 4px rgba(239, 217, 164, .8);
+  pointer-events: none;
+  animation: glow 3.2s ease-in-out infinite;
+}
+
+/* 倒计时前的一缕热气（复用原有 steam 关键帧） */
+html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) > [data-count]::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c79d52' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M7 20c-3-4 3-6 0-10s2-5 0-8M12 21c-3-4 3-6 0-10s2-5 0-8M17 20c-3-4 3-6 0-10s2-5 0-8'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: steam 2.8s ease-in-out infinite;
+}
+
+/* 演示快进：小号文字按钮 */
+html.ga-theme .mc-skip-wait {
+  min-height: 32px;
+  padding: 0 4px;
+  color: var(--moss);
+  font: 650 13px/1.2 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  /* 等待态变成顶部 44px 细计时条，主屏让给正在开火的那道 */
+  html.ga-theme .meal-console .mc-grid > .mc-card:is([data-wait="true"], :has(> .mc-wait)) {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    order: -1;
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: 10px;
+    max-width: none;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: var(--r-tag);
+  }
+
+  html.ga-theme .meal-console .mc-grid > .mc-card:is([data-wait="true"], :has(> .mc-wait)) > h3 {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 15px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  html.ga-theme .meal-console .mc-grid > .mc-card:is([data-wait="true"], :has(> .mc-wait)) > [data-count] {
+    font-size: 15px;
+  }
+
+  html.ga-theme .meal-console .mc-grid > .mc-card:is([data-wait="true"], :has(> .mc-wait)) > :is(.mc-wait, button:not(.mc-skip-wait)) {
+    display: none;
+  }
+
+  html.ga-theme .mc-skip-wait {
+    min-height: 44px;
+  }
+}
+
+
+/* 5. 看山挑战 ============================================================ */
+
+/* 苹果式分段切换条：圆角槽 + 滑块（滑块只动 transform） */
+html.ga-theme .seg-tabs {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 420px);
+  height: 40px;
+  margin: 0 0 20px;
+  padding: 3px;
+  background: var(--leaf-paper);
+  border-radius: var(--r-control);
+}
+
+html.ga-theme .seg-tabs::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  z-index: -1;
+  width: calc((100% - 6px) / 3);
+  background: var(--card);
+  border-radius: 9px;
+  box-shadow: 0 1px 2px rgba(36, 46, 38, .12), 0 0 0 .5px rgba(36, 46, 38, .06);
+  transition: transform var(--motion-panel) var(--motion-ease);
+}
+
+html.ga-theme .seg-tabs:has(> :nth-child(2)[aria-selected="true"])::before {
+  transform: translateX(100%);
+}
+
+html.ga-theme .seg-tabs:has(> :nth-child(3)[aria-selected="true"])::before {
+  transform: translateX(200%);
+}
+
+html.ga-theme .seg-tabs > [role="tab"] {
+  min-width: 0;
+  padding: 0 8px;
+  color: var(--muted);
+  font: 650 14px/1 var(--sans);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+html.ga-theme .seg-tabs > [role="tab"][aria-selected="true"] {
+  color: var(--pine);
+  font-weight: 750;
+}
+
+@media (max-width: 760px) {
+  html.ga-theme .seg-tabs {
+    width: 100%;
+    height: 44px;
+  }
+}
+
+/* 好友盲猜：两条空横条改成并排的两张功能卡 */
+html.ga-theme #diy-root:has(> .friend-entry + .diy-import),
+html.ga-theme #diy-root :has(> .friend-entry + .diy-import) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  align-items: start;
+}
+
+html.ga-theme #diy-root:has(> .friend-entry + .diy-import) > *,
+html.ga-theme #diy-root :has(> .friend-entry + .diy-import) > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+html.ga-theme #diy-root :is(.friend-entry, .diy-import) {
+  grid-column: auto;
+  margin: 0 0 16px;
+}
+
+html.ga-theme #diy-root .friend-entry {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 18px;
+  color: var(--pine);
+  font: 750 16px/1.35 var(--serif);
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-soft);
+}
+
+html.ga-theme #diy-root .friend-entry > small {
+  color: var(--muted);
+  font: 500 13px/1.4 var(--sans);
+}
+
+html.ga-theme #diy-root .diy-import {
+  min-height: 76px;
+  box-shadow: var(--shadow-soft);
+}
+
+html.ga-theme #diy-root .diy-import > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  row-gap: 2px;
+  min-height: 76px;
+  font: 750 16px/1.35 var(--serif);
+}
+
+html.ga-theme #diy-root .diy-import > summary > small {
+  grid-area: 2 / 1;
+  color: var(--muted);
+  font: 500 13px/1.4 var(--sans);
+}
+
+html.ga-theme #diy-root .diy-import > summary::after {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+}
+
+@media (max-width: 760px) {
+  html.ga-theme #diy-root:has(> .friend-entry + .diy-import),
+  html.ga-theme #diy-root :has(> .friend-entry + .diy-import) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html.ga-theme #diy-root :is(.friend-entry, .diy-import) {
+    margin-bottom: 10px;
+  }
+}
+
+/* .diy-hero-score 保持原有梅色，不改动 */
+
+
+/* 6. 收藏册与日记 ========================================================= */
+
+html.ga-theme .lib-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+html.ga-theme .lib-stat {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 14px 18px;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+
+html.ga-theme .lib-stat:hover {
+  border-color: var(--line);
+}
+
+html.ga-theme .lib-stat b {
+  color: var(--pine);
+  font: 750 28px/1.15 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+
+html.ga-theme .lib-stat span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 空态卡压到 200px 以内，图标换成手绘线稿的打开的书 */
+html.ga-theme .empty-book {
+  padding: 22px 18px;
+}
+
+html.ga-theme .empty-book > .ui-icon {
+  display: none;
+}
+
+html.ga-theme .empty-book::before {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 40px;
+  margin: 0 auto 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40' fill='none' stroke='%2345634b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 9c-6-4.5-15-5.6-26-3.4l.6 27c10.6-2 19-1 25.4 3.6'/%3E%3Cpath d='M32 9c6.2-4.4 15.2-5.4 26-3.1l-.8 27c-10.4-2.3-18.8-1.4-25.2 3.3'/%3E%3Cpath d='M32 9.5v26.6'/%3E%3Cpath d='M12 13.5c5-.8 9.6-.4 13.6 1.2M12.4 19.4c4.8-.6 9.2-.2 13 1.2M40 14.6c3.8-1.6 8-2 12.6-1.2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html.ga-theme .empty-book h2 {
+  margin-bottom: 4px;
+  font-size: 22px;
+}
+
+html.ga-theme .empty-book p {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+/* 菜单码输入：输入框加按钮一行 */
+html.ga-theme .sweet-presets label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 96px);
+  color: var(--muted);
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+html.ga-theme .sweet-presets input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-tag);
+}
+
+html.ga-theme .sweet-presets [data-do="openMenuCode"] {
+  width: 84px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+/* 日记：自适应多列，每页最小 320px；只有一页时不再缩在左边三分之一 */
+html.ga-theme .jr-book {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 22px;
+}
+
+html.ga-theme .jr-book:has(> .jr-page:only-child) {
+  grid-template-columns: minmax(min(100%, 320px), 620px);
+}
+
+/* 日记印章 */
+html.ga-theme .diary-stamp {
+  --stamp: var(--moss);
+  display: inline-block;
+  margin: 2px 6px 2px 0;
+  padding: 2px 8px;
+  color: var(--stamp);
+  font: 700 12px/1.5 var(--serif);
+  letter-spacing: .12em;
+  white-space: nowrap;
+  border: 1.5px solid var(--stamp);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--card), inset 0 0 0 2.5px var(--stamp);
+  opacity: .85;
+  transform: rotate(-2deg);
+}
+
+html.ga-theme .diary-stamp[data-kind="garden"] {
+  --stamp: var(--moss);
+  transform: rotate(-2deg);
+}
+
+html.ga-theme .diary-stamp[data-kind="zhihu"] {
+  --stamp: #2f5d8a;
+  transform: rotate(1.5deg);
+}
+
+html.ga-theme .diary-stamp[data-kind="challenge"] {
+  --stamp: var(--plum);
+  transform: rotate(-3deg);
+}
+
+html.ga-theme .diary-stamp[data-kind="taste"] {
+  --stamp: var(--tomato);
+  transform: rotate(2.5deg);
+}
+
+
+/* 7. 菜园 ================================================================ */
+
+/* 庭院占满宽度，侧栏浮在庭院右侧 */
+html.ga-theme #garden-root .gd-workspace {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html.ga-theme #garden-root .gd-shed[data-open] {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  z-index: 12;
+  width: 300px;
+  max-height: calc(100% - 64px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+html.ga-theme #garden-root .gd-shed[data-open="false"] {
+  display: none;
+}
+
+/* 开关按钮：收起时贴庭院右上角，展开时让到面板左侧 */
+html.ga-theme #garden-root .gd-shed-toggle {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  z-index: 13;
+  min-height: 40px;
+  padding: 0 16px;
+  color: var(--gd-text);
+  font: 700 14px/1 var(--sans);
+  background: var(--gd-paper);
+  border: 1px solid var(--gd-border);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+
+html.ga-theme #garden-root .gd-workspace:has(.gd-shed[data-open="true"]) .gd-shed-toggle {
+  right: calc(300px + 20px);
+}
+
+/* 庭院提示：画布底部居中的一行小字（放在 #gd-view 之后，向上压进画布） */
+html.ga-theme #garden-root .gd-hint {
+  position: relative;
+  z-index: 10;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: -40px auto 12px;
+  padding: 5px 12px;
+  color: var(--gd-text);
+  font: 500 13px/1.4 var(--sans);
+  background: var(--gd-paper);
+  border: 0;
+  border-radius: var(--r-pill);
+  opacity: .92;
+}
+
+@media (max-width: 760px) {
+  /* 底部抽屉，最高 55% 视口 */
+  html.ga-theme #garden-root .gd-shed[data-open] {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    width: auto;
+    max-height: 55dvh;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    border-radius: var(--r-card) var(--r-card) 0 0;
+    box-shadow: 0 -8px 28px rgba(36, 46, 38, .14);
+    transform: translateY(0);
+    transition: transform var(--motion-panel) var(--motion-ease), visibility 0s;
+  }
+
+  html.ga-theme #garden-root .gd-shed[data-open="false"] {
+    display: block;
+    visibility: hidden;
+    transform: translateY(105%);
+    transition: transform var(--motion-panel) var(--motion-ease), visibility 0s var(--motion-panel);
+  }
+
+  html.ga-theme #garden-root .gd-workspace:has(.gd-shed[data-open="true"]) .gd-shed-toggle {
+    right: 12px;
+  }
+}
+
+
+/* 8. 餐桌 ================================================================ */
+
+/* 吊灯：降饱和、加暖色投影 */
+html.ga-theme .dine-lamp {
+  filter: saturate(.72) sepia(.18) drop-shadow(0 6px 6px rgba(122, 70, 26, .28));
+}
+
+/* 光晕：偏绿的椭圆改成暖黄径向光。
+   HTML 元素走 background；若是 SVG 图形则走 fill（只能是纯色）。 */
+html.ga-theme .dine-lamp-glow {
+  background: radial-gradient(closest-side, rgba(255, 241, 201, .45), rgba(255, 241, 201, .18) 55%, rgba(255, 241, 201, 0));
+  fill: #fff1c9;
+  fill-opacity: .45;
+  filter: blur(6px);
+  mix-blend-mode: screen;
+}
+
+
+/* 9. 看山气泡 ============================================================ */
+
+html.ga-theme .pet-bubble {
+  width: max-content;
+  min-width: 0;
+  max-width: 260px;
+  padding: 10px 34px 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+html.ga-theme .pet-bubble::after {
+  background: var(--card);
+  border-color: var(--line);
+  border-width: 1px;
+}
+
+/* 一到两行 */
+html.ga-theme .pet-bubble-body > .pet-bubble-copy {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+html.ga-theme .pet-bubble-x {
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  font-size: 15px;
+  opacity: .5;
+}
+
+html.ga-theme .pet-bubble-x:hover {
+  opacity: 1;
+}
+
+/* 工程侧会删掉这三样；未删时先藏起来 */
+html.ga-theme .pet-bubble :is(.pet-foot, .pet-grip, .pet-resize) {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  html.ga-theme .pet-bubble {
+    max-width: 220px;
+  }
+}
+
+
+/* 减少动态效果（第二部分） ================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait))::before,
+  html.ga-theme .mc-card:is([data-wait="true"], :has(> .mc-wait)) > [data-count]::before,
+  html.ga-theme #studio .mast-menu[open] > .mast-menu-list {
+    animation: none;
+  }
+
+  html.ga-theme .seg-tabs::before,
+  html.ga-theme .dose-summary > i::after,
+  html.ga-theme #garden-root .gd-shed[data-open] {
+    transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   第二部分 · 依赖插槽文件结构的规则
+   --------------------------------------------------------------------------
+   · 3 处理食材：.opt-line > h3 + div > .option（含 svg.ui-icon）。
+   · 3 调味滑杆：.dose-row > label + input[type=range] + .dose-values。
+   · 4 采购清单：.purchase-item > label.buy-row + .purchase-meta > details > ul > li；
+     分组按 .shop-shelf 处理，勾选沉底依赖同组条目是兄弟元素。
+   · 4 跟做卡：正在做 = [data-state="active"]；等待中 = [data-wait="true"]，
+     并兼容插槽里「[data-state="active"] 且含 .mc-wait」的现状。
+     等待卡依赖子元素顺序 header、h3、p…、.mc-wait、p[data-count]、button。
+   · 6 收藏册：.empty-book > svg.ui-icon + h2 + p + .primary；
+     .sweet-presets 内是 label > input 和 [data-do="openMenuCode"] 按钮。
+
+   第二部分 · 需要在真机确认的规则
+   --------------------------------------------------------------------------
+   1. 本轮提示词里契约 3（头像菜单）和 4（更多调节）的 HTML 骨架丢了，
+      我按第一轮契约写：details.mast-menu > summary > img 加 .mast-menu-list；
+      details.opt-more > summary。
+   2. 1 顶栏：375px 下按品牌图标 33px、三步各约 64px、头像 40px 估算能放下。
+      请在 375px 和 360px 真机看是否还会挤。
+   3. 2 做法双卡：.choice-art 用 zoom 缩小（Firefox 126 起支持）。
+   4. 3 案板页头：「初次下厨？让看山带路」的类名不在模板里，我用
+      「.board-heading 里除 h1、器皿切换、人数之外的子元素」定位。
+      如果它不是 .board-heading 的直接子元素，这条不会生效。
+   5. 3 吸顶态：依赖工程侧在吸顶时加 .is-stuck；搜索框宽 220px。
+   6. 4 小票：上下锯齿用两层遮罩求交，遮罩会把阴影一起裁掉，所以小票没有阴影。
+      Safari 需要 -webkit-mask-composite: source-in，已写。
+   7. 4 采购清单：.shop-shelf 改成纵向 flex 才能让勾选项沉底。
+      若分组的真实容器不是 .shop-shelf，勾选项会变淡划掉，但不会移动。
+   8. 4 等待卡：只留菜名、倒计时、一行状态，但「这道菜完成了」按钮我保留成
+      小按钮，否则计时结束前无法手动完成。手机细计时条里隐藏了这个按钮，
+      需要工程侧让计时条可点开，或在计时结束时自动转回正在做。
+   9. 4 等待卡收窄：.mc-grid 改为 flex 换行，正在做的卡占约三分之二。
+   10. 5 好友盲猜双卡：两张卡必须是同一父元素下相邻的兄弟
+       （.friend-entry 紧跟 .diy-import）。父元素改为两列网格，其余子元素
+       占满整行，原来子元素之间的外边距不再折叠，间距可能变大一点。
+   11. 5 两张卡的说明文字写在 CSS content 里（读屏不读）。更好的做法是
+       工程侧在按钮和 summary 里各加一行 <small>，届时删掉这两条 content。
+   12. 5 分段条：桌面高 40px，单项只有 34px；手机提高到 44px。
+   13. 7 菜园：.gd-shed-toggle 必须是 .gd-workspace 的直接子元素，不能放在
+       .gd-shed 里（收起时会一起消失）。top: 52px 是按顶部地点切换条
+       （六畦菜地 / 树荫草坪）的高度估的。
+   14. 7 庭院提示：.gd-hint 需紧跟在 #gd-view 后面，用负外边距压进画布底部。
+   15. 8 吊灯光晕：不知道 .dine-lamp-glow 是 HTML 元素还是 SVG 图形，两种都写了。
+       若是 SVG，径向渐变需要改 SVG 本身的 <radialGradient>。
+   16. 9 气泡：两行截断只作用于 .pet-bubble-body 里的 <p>；
+       若正文不是 <p>，不会截断。
+   ========================================================================== */
+
+.mc-expand {display:none}
+@media(max-width:760px){
+html.ga-theme .meal-console .mc-grid > .mc-card[data-wait=true] > .mc-expand{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;border:0;background:transparent;color:transparent}
+html.ga-theme .meal-console .mc-grid > .mc-card[data-wait=true][data-expanded=true]{display:block;height:auto;max-height:none;overflow:visible;padding:12px}
+html.ga-theme .meal-console .mc-grid > .mc-card[data-wait=true][data-expanded=true] > :is(header,h3,p,strong,button){display:block;white-space:normal;max-width:none}
+html.ga-theme .meal-console .mc-grid > .mc-card[data-expanded=true] > .mc-expand{position:static;height:auto;color:inherit}
+}
+
+html.ga-theme .dine-lamp .dine-lamp-glow{fill:url(#table-lamp-light)}
+@media(max-width:760px){
+ html.ga-theme #studio .meal-console .mc-card[data-wait=true] > button.mc-expand{display:block;z-index:1;grid-area:auto}
+ html.ga-theme #studio .meal-console .mc-card[data-wait=true][data-expanded=false] > .mc-skip-wait{display:none}
+ html.ga-theme #studio .meal-console .mc-card[data-wait=true][data-expanded=true] > .mc-expand{position:static;color:var(--pine)}
+ html.ga-theme #studio .meal-console .mc-card[data-expanded=true] > [data-act]{display:inline-flex}
+}

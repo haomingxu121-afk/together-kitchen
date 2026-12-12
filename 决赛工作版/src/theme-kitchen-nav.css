@@ -1,0 +1,115 @@
+/* The three meal steps and the destinations share one persistent header. */
+html.ga-theme #studio .mast .mast-chat,
+html.ga-theme #studio .mast .mast-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #a1b1a0;
+  border-radius: 12px;
+  background: #fffaeb;
+  color: #284d3d;
+  font: 700 14px/1.2 var(--sans, sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+}
+#studio .mast .mast-chat img { width: 27px; height: 27px; object-fit: cover; border-radius: 50%; }
+#studio .mast .mast-menu { margin-left: 0; }
+#studio .mast .mast-menu-list { background: #fffaf0; color: #293e30; overscroll-behavior: contain; }
+#studio .mast .mast-menu-list :is(button[data-do="nav"], button[data-guide]) {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 5px 12px;
+  border-radius: 9px;
+  color: #294f3b;
+  font: 650 15px/1.3 var(--sans, sans-serif);
+  text-align: start;
+}
+#studio .mast .mast-menu-list :is(button[data-do="nav"],button[data-guide])::after {
+  content: '›'; margin-inline-start: auto; color: #5a735b;
+}
+#studio .mast .mast-menu-list button:is(:hover,:focus-visible,[aria-current]) {background: #e6efda; color: #203f31;}
+#studio .mast .mast-compact-links {display: none;}
+#studio .mast :is(button,summary):focus-visible {outline: 2px solid #d59a27; outline-offset: -2px;}
+#pet-chat .pet-quick[hidden] {display:none !important;}
+#studio .mast .side-tab svg { display:block; flex:none; }
+html.ga-theme #studio .mast-menu-list :is(.vol-menu,.mast-settings) {
+  position:relative; margin:0; width:100%; border:0; box-shadow:none;
+}
+html.ga-theme #studio .mast-menu-list :is(.vol-menu,.mast-settings) > summary {
+  display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:6px 12px;
+  border:0; border-radius:8px; background:transparent; color:#294f3b; box-shadow:none; list-style:none;
+  font:650 15px/1.3 var(--sans,sans-serif); cursor:pointer;
+}
+html.ga-theme #studio .mast-menu-list .vol-menu > summary::before {content:attr(aria-label); order:1;}
+html.ga-theme #studio .mast-menu-list .vol-menu > summary::after {order:2;}
+html.ga-theme #studio .mast-menu-list :is(.vol-menu,.mast-settings) > summary svg {width:17px; height:17px;}
+html.ga-theme #studio .mast-menu-list :is(.vol-menu,.mast-settings) > summary::after {
+  content:''; position:static; width:7px; height:7px; margin:0 0 3px auto;
+  border:solid #61765f; border-width:0 1.5px 1.5px 0; transform:rotate(45deg);
+}
+html.ga-theme #studio .mast-menu-list details[open] > summary::after {transform:rotate(225deg);}
+html.ga-theme #studio .mast-menu-list .vol-pop {position:static; width:100%; min-width:0; max-width:100%; margin:0; box-shadow:none;}
+@media (min-width: 761px) {
+  html.ga-theme #studio .mast .mast-in {gap: clamp(4px,1vw,15px); flex-wrap: nowrap;}
+  html.ga-theme #studio .mast nav.mast-side { flex: 0 0 auto; flex-wrap: nowrap; margin: 0; gap: 4px; }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  html.ga-theme #studio .mast .brand b,
+  html.ga-theme #studio .mast .mainline li+li::before,
+  html.ga-theme #studio .mast nav.mast-side > [data-val="diary"] {display:none;}
+  html.ga-theme #studio .mast .mast-compact-links {display:grid;}
+  html.ga-theme #studio .mast .mast-in { justify-content:space-between; }
+  html.ga-theme #studio .mast nav.mast-side > :is(.mast-chat,.side-tab):not([data-val="diary"]) {display:inline-flex; width:auto; padding-inline:8px;}
+}
+@media (max-width: 760px) {
+  html.ga-theme #studio .mast .mast-in {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"home steps menu" "features features features";
+    align-items:center;
+    gap:0 4px;
+    padding:1px max(7px,env(safe-area-inset-right)) 3px max(7px,env(safe-area-inset-left));
+  }
+  html.ga-theme #studio .mast .brand {grid-area:home; margin:0;}
+  html.ga-theme #studio .mast nav.mainline {grid-area:steps; justify-self:center; justify-content:center; width:auto; margin:0;}
+  html.ga-theme #studio .mast .mainline li+li::before {display:none;}
+  html.ga-theme #studio .mast .step-tab {min-height:37px; padding:3px clamp(2px,1vw,8px);}
+  html.ga-theme #studio .mast .mast-menu {grid-area:menu; justify-self:end;}
+  html.ga-theme #studio .mast .mast-menu > summary {height:36px; min-height:36px; padding:0 7px; gap:4px; border-color:#8da497; color:#fff9e9; background:#294b40; font-size:13px;}
+  html.ga-theme #studio .mast nav.mast-side {
+    grid-area:features;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+    width:100%; max-width:none;
+    margin:0;
+  }
+  html.ga-theme #studio .mast nav.mast-side > :is(.side-tab,.mast-chat) {
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    min-width:0; width:100%; min-height:36px; height:36px;
+    margin:0; padding:0 4px; border:1px solid transparent; border-radius:10px;
+    font:700 13px/1.1 var(--sans,sans-serif);
+  }
+  html.ga-theme #studio .mast nav.mast-side > [data-val="diy"] {color:#6f3c25; background:#f9e7c9;}
+  html.ga-theme #studio .mast nav.mast-side > [data-val="garden"] {color:#285238; background:#e3edce;}
+  html.ga-theme #studio .mast nav.mast-side > .mast-chat {color:#284d3d;background:#fff9eb;}
+  html.ga-theme #studio .mast nav.mast-side > .mast-chat img {width:24px;height:24px;}
+  html.ga-theme #studio .mast nav.mast-side > [aria-current="page"] {box-shadow: inset 0 -3px currentColor;}
+  html.ga-theme #studio .mast nav.mast-side > [data-val="diary"] {display:none;}
+  html.ga-theme #studio .mast .mast-compact-links {display:grid;}
+  html.ga-theme #studio .mast .mast-menu-list {max-height: min(65dvh,440px); overflow:auto;}
+}
+@media (max-width: 760px) and (min-width: 540px) and (max-height: 500px) {
+  html.ga-theme #studio .mast .mast-in {grid-template-areas:"home steps features menu"; grid-template-columns:auto 1fr auto auto; gap:5px;}
+  html.ga-theme #studio .mast nav.mast-side {width:auto; display:flex; gap:4px;}
+  html.ga-theme #studio .mast nav.mast-side > :is(.side-tab,.mast-chat) {width:auto; padding:0 6px;}
+}

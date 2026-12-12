@@ -1,0 +1,598 @@
+/* =====================================================================
+   一起厨房 · 看山面板 · 晨光水彩便签补丁
+   theme-kanshan-slip.css —— 最后加载
+   ---------------------------------------------------------------------
+   约定（与水彩 1–5 层一致）
+   · html.ga-theme 开头；纸面质感挂在 :not(.wc-off) 下，wc-off 时退为素纸
+   · 无毛玻璃、无滤镜、无纯白纯黑；动画只动 transform / opacity
+   · 按压统一 scale(.985)；手机断点 760px
+
+   钩子对照表（★ 请与现有 DOM 模板逐项核对，不一致时整词替换即可）
+   .pet-panel        外层浮动容器（定位、尺寸、纸面）
+   .pet-dialog       内层纵向容器：顶栏 / 便签区 / 底栏
+   .pet-head         顶栏
+     .pet-avatar       头像  ·  .pet-title  标题「看山」  ·  .pet-status  状态小字
+     .pet-bell         铃铛开关（aria-pressed）  ·  .pet-close  关闭
+   .pet-body         便签区  >  .pet-card  单张便签
+     .pet-tag          小签  ·  .pet-card-text（或 p） 正文  ·  .pet-apply  「用到案板」
+   .pet-foot         底栏
+     .pet-quick        快捷胶囊行 > button
+     .pet-compose      输入条：input + .pet-send
+     .pet-actions      旧版底部双大按钮
+   隐藏：.pet-grip  .pet-resize  .pet-expand / .pet-maximize  .pet-wake（叫醒看山）
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   0. 私有令牌
+   --------------------------------------------------------------------- */
+:where(html.ga-theme) {
+  --ks-paper: #fffdf7;                       /* 晨光纸底 */
+  --ks-dawn: rgba(255,243,207,.6);           /* 左上暖杏黄晨光 */
+  --ks-sprout: rgba(226,238,220,.4);         /* 右下淡嫩绿洗色 */
+  --ks-edge: rgba(255,253,247,.92);          /* 透亮纸边高光（以纸色代替纯白） */
+  --ks-shadow:
+    0 18px 40px -14px rgba(63,62,44,.20),
+    0 4px 12px rgba(190,120,80,.08);
+  --ks-gap: 20px;
+}
+
+
+/* ---------------------------------------------------------------------
+   1. 尺寸与形态
+   --------------------------------------------------------------------- */
+
+/* 拖拽 / 缩放 / 放大 / 叫醒胶囊一律收起 */
+html.ga-theme .pet-panel :is(.pet-grip, .pet-resize, .pet-expand, .pet-maximize, .pet-wake) {
+  display: none !important;
+}
+
+/* 桌面默认停靠在右下角。 */
+html.ga-theme .pet-panel {
+  position: fixed !important;
+  top: auto !important;
+  left: auto !important;
+  right: var(--ks-gap) !important;
+  bottom: calc(var(--ks-gap) + env(safe-area-inset-bottom, 0px)) !important;
+  width: 320px !important;
+  height: auto !important;
+  max-width: calc(100vw - var(--ks-gap) * 2);
+  max-height: min(420px, 60vh);
+  max-height: min(420px, 60dvh);
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 22px;
+  color: var(--ink);
+  animation: ks-slip-in .14s ease-out backwards;
+}
+/* 不改外层 display，避免盖掉原有开关逻辑；[hidden] 兜底 */
+html.ga-theme .pet-panel[hidden] { display: none !important; }
+
+html.ga-theme .pet-panel .pet-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+@keyframes ks-slip-in {
+  from { opacity: 0; }
+}
+
+
+/* ---------------------------------------------------------------------
+   2. 温柔透亮的晨光纸面
+   --------------------------------------------------------------------- */
+html.ga-theme .pet-panel {
+  border: 1px solid var(--line);
+  background: var(--ks-paper);
+  box-shadow: var(--shadow-soft);
+}
+html.ga-theme:not(.wc-off) .pet-panel {
+  border-color: transparent;
+  background:
+    radial-gradient(110% 70% at 0% 0%, var(--ks-dawn) 0, transparent 62%),
+    radial-gradient(90% 70% at 100% 100%, var(--ks-sprout) 0, transparent 66%),
+    var(--ks-paper);
+  box-shadow:
+    inset 0 1px 0 var(--ks-edge),
+    inset 0 0 0 1px rgba(217,212,191,.55),
+    var(--ks-shadow);
+}
+
+
+/* ---------------------------------------------------------------------
+   3. 46px 极简顶栏
+   --------------------------------------------------------------------- */
+html.ga-theme .pet-panel .pet-head {
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "avatar title  bell close"
+    "avatar status bell close";
+  align-items: center;
+  column-gap: 8px;
+  height: 46px;
+  margin: 0;
+  padding: 6px 8px 6px 12px;
+  border: 0;
+  background: none;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+}
+
+html.ga-theme .pet-panel .pet-head .pet-avatar {
+  grid-area: avatar;
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--leaf-paper);
+  box-shadow: 0 0 0 2px var(--ks-paper), 0 1px 3px rgba(63,62,44,.14);
+}
+
+html.ga-theme .pet-panel .pet-head .pet-title {
+  grid-area: title;
+  align-self: end;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  color: var(--pine);
+}
+
+html.ga-theme .pet-panel .pet-head .pet-status {
+  grid-area: status;
+  align-self: start;
+  min-width: 0;
+  margin: 1px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+/* 只有标题、没有状态时让标题垂直居中 */
+html.ga-theme .pet-panel .pet-head:not(:has(.pet-status)) .pet-title {
+  grid-row: 1 / -1;
+  align-self: center;
+}
+
+/* 铃铛与关闭：安静的 30px 圆形透明钮 */
+html.ga-theme .pet-panel .pet-head :is(.pet-bell, .pet-close) {
+  grid-row: 1 / -1;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .18s var(--motion-ease), opacity .18s var(--motion-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+html.ga-theme .pet-panel .pet-head .pet-bell  { grid-area: bell; }
+html.ga-theme .pet-panel .pet-head .pet-close { grid-area: close; font-size: 18px; }
+html.ga-theme .pet-panel .pet-head .pet-bell:not([aria-pressed="true"]) { opacity: .62; }
+html.ga-theme .pet-panel .pet-head .pet-bell[aria-pressed="true"] { color: var(--pine); }
+@media (hover: hover) {
+  html.ga-theme .pet-panel .pet-head :is(.pet-bell, .pet-close):hover { background: var(--leaf-paper); }
+}
+html.ga-theme .pet-panel .pet-head :is(.pet-bell, .pet-close):active { transform: scale(.985); }
+
+
+/* ---------------------------------------------------------------------
+   4. 单卡便签区
+   --------------------------------------------------------------------- */
+html.ga-theme .pet-panel .pet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 12px 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190,120,80,.26) transparent;
+}
+html.ga-theme .pet-panel .pet-body::-webkit-scrollbar { width: 4px; }
+html.ga-theme .pet-panel .pet-body::-webkit-scrollbar-thumb {
+  border-radius: var(--r-pill);
+  background: rgba(190,120,80,.26);
+}
+
+/* 单卡：只留最新一张（★ 若新卡插在最前，把 last-of-type 改成 first-of-type） */
+html.ga-theme .pet-panel .pet-body > .pet-card:not(:last-of-type) { display: none; }
+
+html.ga-theme .pet-panel .pet-card {
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 12px 12px 13px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: rgba(255,253,247,.78);
+  box-shadow: 0 2px 8px -4px rgba(63,62,44,.12);
+}
+html.ga-theme:not(.wc-off) .pet-panel .pet-card {
+  border-color: transparent;
+  border-radius: 14px 18px 16px 12px / 12px 16px 18px 14px;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(239,217,164,.16) 0, transparent 70%),
+    rgba(255,253,247,.8);
+  box-shadow:
+    inset 0 1px 0 var(--ks-edge),
+    inset 0 0 0 1px var(--line-soft),
+    0 4px 12px -6px rgba(63,62,44,.14);
+}
+
+/* 小签：去蓝，改淡叶绿；第二枚起交替暖米 */
+html.ga-theme .pet-panel .pet-card .pet-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  margin: 0 4px 0 0;
+  padding: 1px 8px;
+  border: 0;
+  border-radius: 8px 10px 9px 7px / 7px 9px 10px 8px;
+  background: var(--leaf-paper);
+  box-shadow: inset 0 0 0 1px rgba(69,99,75,.14);
+  color: var(--moss);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: .03em;
+}
+html.ga-theme .pet-panel .pet-card .pet-tag:nth-of-type(even) {
+  background: rgba(239,217,164,.42);
+  box-shadow: inset 0 0 0 1px rgba(190,120,80,.16);
+  color: var(--ink);
+}
+
+/* 正文：2 行，行高 1.75 */
+html.ga-theme .pet-panel .pet-card :is(.pet-card-text, p) {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+/* 「用到案板」：松绿小主钮 */
+html.ga-theme .pet-panel .pet-card .pet-apply {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  margin: 2px 0 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 13px 15px 14px 12px / 12px 14px 15px 13px;
+  background: var(--pine);
+  box-shadow:
+    inset 0 1px 0 rgba(255,253,247,.18),
+    0 4px 10px -4px rgba(36,75,57,.40);
+  color: var(--ks-paper);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: transform .18s var(--motion-ease), opacity .18s var(--motion-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+html.ga-theme .pet-panel .pet-card .pet-apply:active { transform: scale(.985); }
+html.ga-theme .pet-panel .pet-card .pet-apply:disabled { opacity: .5; cursor: default; }
+
+
+/* ---------------------------------------------------------------------
+   5. 极简底栏
+   --------------------------------------------------------------------- */
+html.ga-theme .pet-panel .pet-foot {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 0;
+  background: none;
+  box-shadow: inset 0 1px 0 var(--line-soft);
+}
+
+/* 旧版底部双大按钮：去掉（若发送钮也在里面则保留该容器） */
+html.ga-theme .pet-panel .pet-foot .pet-actions:not(:has(.pet-send)) { display: none; }
+
+/* 一行 3 个紧凑胶囊 */
+html.ga-theme .pet-panel .pet-quick {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html.ga-theme .pet-panel .pet-quick::-webkit-scrollbar { display: none; }
+html.ga-theme .pet-panel .pet-quick > :nth-child(n+4) { display: none; }
+html.ga-theme .pet-panel .pet-quick > button {
+  flex: none;
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-pill);
+  background: rgba(255,253,247,.86);
+  color: var(--pine);
+  font: inherit;
+  font-size: 12px;
+  line-height: 26px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .18s var(--motion-ease), opacity .18s var(--motion-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+html.ga-theme:not(.wc-off) .pet-panel .pet-quick > button {
+  border-color: transparent;
+  background:
+    radial-gradient(100% 120% at 20% 0%, rgba(226,238,220,.7) 0, transparent 72%),
+    rgba(255,253,247,.86);
+  box-shadow: inset 0 0 0 1px rgba(69,99,75,.16);
+}
+html.ga-theme .pet-panel .pet-quick > button:active { transform: scale(.985); }
+
+/* 单行 38px 输入条 + 内嵌 28px 发送钮 */
+html.ga-theme .pet-panel .pet-compose {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+html.ga-theme .pet-panel .pet-compose :is(input, textarea) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 38px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 44px 0 14px;
+  border: 0;
+  border-radius: 19px;
+  background: rgba(255,253,247,.94);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 0 2px 4px -2px rgba(63,62,44,.10);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 38px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+html.ga-theme .pet-panel .pet-compose :is(input, textarea)::placeholder { color: var(--muted); opacity: .8; }
+html.ga-theme .pet-panel .pet-compose :is(input, textarea):focus-visible {
+  box-shadow:
+    inset 0 0 0 1.5px var(--moss),
+    inset 0 2px 4px -2px rgba(63,62,44,.10);
+}
+
+/* 有单行 input 时，彻底去掉多行 textarea */
+html.ga-theme .pet-panel .pet-foot:has(.pet-compose input) textarea { display: none; }
+/* 若模板仍只有 textarea：压成单行外观，作为过渡兜底 */
+html.ga-theme .pet-panel .pet-compose textarea {
+  resize: none;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+html.ga-theme .pet-panel .pet-compose .pet-send {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tomato);
+  box-shadow: 0 2px 6px -2px rgba(171,69,47,.45);
+  color: var(--ks-paper);
+  font-size: 0;                 /* 原有文字 / 图标让位给 ↑，文字仍供读屏 */
+  cursor: pointer;
+  transition: transform .18s var(--motion-ease), opacity .18s var(--motion-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+html.ga-theme .pet-panel .pet-compose .pet-send > * { display: none; }
+html.ga-theme .pet-panel .pet-compose .pet-send::before {
+  content: "↑";
+  content: "↑" / "";
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+html.ga-theme .pet-panel .pet-compose .pet-send:active { transform: scale(.985); }
+html.ga-theme .pet-panel .pet-compose .pet-send:disabled,
+html.ga-theme .pet-panel .pet-compose:has(input:placeholder-shown) .pet-send { opacity: .45; }
+
+
+/* 统一焦点环 */
+html.ga-theme .pet-panel :is(button, [role="button"]):focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 2px;
+}
+
+
+/* ---------------------------------------------------------------------
+   手机：底部半高抽屉，上半屏留给案板
+   --------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  html.ga-theme .pet-panel {
+    right: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    max-width: none;
+    max-height: 48vh;
+    max-height: 48dvh;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation-name: ks-slip-in;
+  }
+  html.ga-theme:not(.wc-off) .pet-panel {
+    box-shadow:
+      inset 0 1px 0 var(--ks-edge),
+      inset 0 0 0 1px rgba(217,212,191,.55),
+      0 -10px 30px -12px rgba(63,62,44,.20);
+  }
+  html.ga-theme .pet-panel .pet-head :is(.pet-bell, .pet-close) { width: 36px; height: 36px; }
+  html.ga-theme .pet-panel .pet-quick > button { height: 30px; line-height: 28px; }
+  /* iOS 小于 16px 的输入框聚焦会放大页面 */
+  html.ga-theme .pet-panel .pet-compose :is(input, textarea) { font-size: 16px; }
+}
+@keyframes ks-drawer-in {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+
+/* ---------------------------------------------------------------------
+   减弱动态
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html.ga-theme .pet-panel,
+  html.ga-theme .pet-panel :is(button, .pet-apply, .pet-send) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* =====================================================================
+   需真机 / 联调确认
+   1. 顶部「钩子对照表」中的类名均为推定，请对照现有 DOM 模板替换。
+   2. 外层开合：本补丁不改 .pet-panel 的 display，沿用原开关逻辑；
+      若原逻辑靠 transform 做开合，需确认与入场动画不冲突。
+   3. 单卡：默认保留最后一张 .pet-card，若新卡插在最前需改选择器。
+   4. textarea 兜底只改外观；回车发送、禁止换行需 JS 配合，
+      建议模板直接改成 <input type="text">。
+   5. 发送钮按 placeholder 是否显示判断「空」，input 需带 placeholder。
+   6. 手机抽屉 48dvh 在 iOS 键盘弹起时的高度表现。
+   ===================================================================== */
+
+.pet-panel {position:fixed;right:16px;bottom:16px;z-index:80;background:#fffaf0;max-width:340px;color:#294235;}
+.pet-panel[hidden] {display:none!important;}
+.pet-panel .pet-body {position:static;display:block;width:auto;height:auto;touch-action:pan-y;cursor:auto;transform:none;}
+.pet-panel .bell-slash {display:none;}
+.pet-bell[aria-pressed="true"] .bell-slash {display:block;}
+.slip-choices {display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.slip-chip {border:1px solid #c6d2ba;border-radius:20px;background:#f3f6e9;color:#304e3c;padding:5px 9px;font:inherit;font-size:12px;cursor:pointer;}
+.pet-panel .pet-card details {margin-block:6px;font-size:13px;}
+.pet-panel .pet-card details :is(p,blockquote){display:block;overflow:visible;-webkit-line-clamp:unset;}
+.pet-panel .pet-card-text {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+#studio .tray-bar:not(.is-folded) .tray-toggle {
+ left:var(--tray-grip-x,8px);bottom:var(--tray-grip-y,50%);translate:0 50%;transform:none;transition:background-color .16s;
+}
+#studio .tray-bar:not(.is-folded) .tray-in {padding-inline-start:54px;}
+#studio #main-content[data-room="board"] {padding-bottom:max(96px,calc(var(--live-tray-height,0px) + 16px));}
+@media(min-width:761px) {
+ body:has(#studio:not([hidden]) .tray-bar:not(.is-folded)) .pet-panel {
+  bottom:calc(var(--live-tray-height,0px) + 16px)!important;
+  max-height:min(420px,calc(100dvh - var(--live-tray-height,0px) - 42px));
+ }
+}
+@media(max-width:760px) {
+ html.ga-theme .pet-panel {bottom:var(--pet-key-inset,0px)!important;max-height:min(48dvh,var(--pet-key-height,48dvh));}
+}
+
+html.ga-theme .pet-panel .pet-tag {position:static;inset:auto;}
+html.ga-theme .pet-panel .pet-body {border-radius:0;}
+html.ga-theme .pet-panel .pet-foot {grid-template-columns:minmax(0,1fr);justify-content:stretch;}
+.pet-panel .slip-source {display:block;font-size:12px;color:#365948;text-underline-offset:3px;}
+@media(max-width:760px) {
+ body:has(#studio:not([hidden]) .tray-bar:not(.is-folded)) .pet-panel {
+  --slip-floor:max(calc(var(--live-tray-height,0px) + 6px),var(--pet-key-inset,0px));
+  bottom:var(--slip-floor)!important;
+  max-height:min(calc(49dvh - var(--live-tray-height,0px)),var(--pet-key-height,48dvh));
+ }
+}
+
+/* 便签打开时，给窄屏木台留下可点的蒸笼和操作行。 */
+@media(max-width:760px) {
+ body:has(.pet-panel:not([hidden])) #studio .tray-bar:not(.is-folded) .tray-cells {margin:0;padding:2px 0;gap:5px;}
+ body:has(.pet-panel:not([hidden])) #studio .tray-bar .tray-cells li {width:36px;}
+ body:has(.pet-panel:not([hidden])) #studio .tray-bar .tray-cells li b {display:none;}
+ body:has(.pet-panel:not([hidden])) #studio .tray-bar .tray-go {display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;}
+ body:has(.pet-panel:not([hidden])) #studio .tray-go .prep-actions {display:contents;}
+ body:has(.pet-panel:not([hidden])) #studio .tray-go button {flex:none;min-height:30px;}
+ html.ga-theme .pet-panel .pet-head {height:43px;}
+ html.ga-theme .pet-panel .pet-body {padding:6px 10px;}
+ html.ga-theme .pet-panel .pet-card {padding:8px 11px;gap:3px;}
+ html.ga-theme .pet-panel .slip-choices {margin-top:3px;}
+ html.ga-theme .pet-panel .pet-foot {padding:5px 10px 8px;gap:5px;}
+}
+
+@media(max-width:760px) and (max-height:650px) {
+ html.ga-theme .pet-panel .pet-dialog {overflow-y:auto;overscroll-behavior:contain;}
+ html.ga-theme .pet-panel .pet-body {flex:none;overflow:visible;}
+}
+
+.pet-panel .pet-head {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pet-panel .pet-head:focus-visible { outline: 2px solid var(--pine); outline-offset: -3px; }
+.pet-panel.is-chat-dragging .pet-head { cursor: grabbing; }
+html.ga-theme .pet-panel.is-chat-dragging { animation: none; }
+
+#pet-chat.is-floating {
+  left: var(--pet-chat-x, 8px) !important;
+  top: var(--pet-chat-y, 8px) !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+@media (max-width: 760px) {
+  .pet-panel .pet-head::after {
+    content: "";
+    position: absolute;
+    inset: 3px 0 auto;
+    margin-inline: auto;
+    border-radius: 999px;
+    width: 24px;
+    height: 2px;
+    background: var(--line);
+    pointer-events: none;
+  }
+  #pet-chat.is-floating {
+    width: min(320px, calc(100vw - 16px)) !important;
+    border-radius: 22px;
+  }
+}

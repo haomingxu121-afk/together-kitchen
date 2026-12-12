@@ -1,0 +1,243 @@
+<!doctype html><html lang="zh-CN" class="ga-theme"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#faf6eb"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; img-src data: blob:; font-src data:; media-src data: blob:;"><title>一起厨房 · 水彩厨房</title><link rel="icon" href="data:,"><style>
+body{margin:0;background:#f8f4eb}
+#preview-load{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:#f8f4eb;color:#30483b;font:16px/1.4 system-ui;text-align:center;transition:opacity .35s}
+#preview-load .load-art{position:relative;width:min(100vw,100vh,640px);width:min(100vw,100svh,640px);aspect-ratio:1;background:#f8f4eb}
+#preview-load img{position:absolute;left:0;top:0;display:block;width:100%;height:auto}
+#preview-load .vapor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#preview-load .load-track{position:absolute;left:24.8%;top:81%;width:50.4%;height:0.5%;background:#dcd5c8;border-radius:4px;overflow:hidden}
+#preview-load .load-track i{display:block;height:100%;width:0;background:#a35232}
+#preview-load .load-label{position:absolute;left:0;right:0;top:83.4%;margin:0;font:500 clamp(12px,2.4vw,15px)/1.4 SimSun,serif;color:#29493c}
+#preview-load .vapor path{fill:none;stroke:#fff5dd;stroke-width:5.4;filter:drop-shadow(0 1px 1.6px rgba(123,72,38,.38));stroke-linecap:round;animation:kitchenLoadRise 2.5s ease-in-out infinite}
+#preview-load .vapor path:nth-child(2){animation-delay:-.85s}
+#preview-load .vapor path:nth-child(3){animation-delay:-1.7s}
+@keyframes kitchenLoadRise{0%{opacity:0;transform:translateY(4px)}25%{opacity:.96}68%{opacity:.85}82%{opacity:.48}100%{opacity:0;transform:translateY(-17px)}}
+@media(prefers-reduced-motion:reduce){#preview-load .vapor path{animation:none;opacity:0}}
+#preview-load.ready{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#preview-load{transition:none}}
+</style></head><body><svg width="0" height="0" aria-hidden="true" focusable="false"
+        style="position:absolute;width:0;height:0;overflow:hidden">
+     <defs>
+       <filter id="wc-edge" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+         <feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="4" seed="7" result="n"/>
+         <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+       </filter>
+       <filter id="wc-edge-soft" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+         <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="4" seed="7" result="n"/>
+         <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+       </filter>
+     </defs>
+   </svg>
+<main id="kitchen-opening" class="kitchen-opening" aria-label="一起厨房" hidden></main>
+<a class="skip" href="#main-content" hidden>跳到内容</a>
+<div id="studio" hidden></div>
+<dialog id="studio-dialog"></dialog>
+<div id="studio-notice" role="status" aria-live="polite"></div>
+<noscript>请开启 JavaScript，以便选食材、试做法和生成采购清单。</noscript>
+<div id="preview-load" role="status" aria-live="polite"><div class="load-art"><img width="1254" height="988" fetchpriority="high" src="assets/opening/kanshan-cooking.webp" alt="一起厨房。和看山一起，做一桌好菜。看山系着围裙炒菜，小动物围在身旁。"><svg class="vapor" aria-hidden="true" viewBox="0 0 1254 1254"><path d="M602 780c12-12-9-19-1-33"/><path d="M624 778c13-14-10-22-1-39"/><path d="M648 780c9-10-7-17 0-29"/></svg><div class="load-track" aria-hidden="true"><i></i></div><p class="load-label">0%　热锅起油…</p></div></div>
+<script id="kitchen-preview" type="application/octet-stream">__PAYLOAD__</script><script>'use strict';
+(async()=>{
+ const note=document.getElementById('preview-load');
+ try{
+  const bar=note.querySelector('.load-track i'), label=note.querySelector('.load-label');
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  function paint(){
+   if(document.hidden)return Promise.resolve();
+   return new Promise(resolve=>{
+    let frame;
+    function finish(){cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',finish);resolve();}
+    document.addEventListener('visibilitychange',finish);
+    frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(finish)});
+   });
+  }
+  function hold(ms){
+   if(document.hidden||reducedMotion.matches)return Promise.resolve();
+   return new Promise(resolve=>{
+    const timer=setTimeout(finish,ms);
+    function finish(){clearTimeout(timer);document.removeEventListener('visibilitychange',finish);resolve();}
+    document.addEventListener('visibilitychange',finish);
+   });
+  }
+  // Loading continues while each caption is on screen.
+  let presentation=hold(1000);
+  function progress(percent,text,duration){
+   presentation=presentation.then(()=>{
+    if(!label.isConnected)return;
+    bar.style.width=percent+'%';
+    label.textContent=percent+'%　'+text;
+    return hold(duration);
+   });
+  }
+  await paint();
+  const encoded=document.getElementById('kitchen-preview').textContent.trim();
+  const bin=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  progress(30,'食材下锅…',1000);
+  await paint();
+  const pack=JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  progress(60,'翻炒中，香味出来啦…',1300);
+  const images=pack.images;
+  window.KitchenAudioFiles=pack.audio;
+  const raw=/((?:(?:\.\.\/)+)?(?:assets|artbook\/(?:cutouts|layers|table-paintings))\/[A-Za-z0-9_+./-]+\.webp)/g;
+  const expand=t=>String(t).replace(raw,path=>images[path.replace(/^(?:\.\.\/)+/,'')]||path);
+  window.KanshanCopyPack=pack.copyPack;window.KitchenPortable={knowledge:pack.knowledge,images};
+  window.previewWorkshop=expand(pack.workshop);
+  // All forms in this preview perform local UI actions. A chat viewer can
+  // allow scripts while disabling native form submissions in its sandbox.
+  function markup(value) {
+   return expand(value).replace(/(<button\b[^>]*?)\btype="submit"/gi,'$1type="button" data-preview-submit');
+  }
+  function activate(form) {
+   if (form && form.reportValidity()) form.dispatchEvent(new CustomEvent('kitchen-preview-form',{bubbles:true,cancelable:true}));
+  }
+  document.addEventListener('click',event=>{
+   const control=event.target.closest?.('button[data-preview-submit]');
+   if (!control) return;
+   event.preventDefault(); activate(control.form);
+  });
+  document.addEventListener('keydown',event=>{
+   if (event.key!=='Enter'||event.isComposing||!(event.target instanceof HTMLInputElement)) return;
+   const form=event.target.form;
+   if (!form || !Array.from(form.elements).some(el=>el.hasAttribute('data-preview-submit'))) return;
+   event.preventDefault(); activate(form);
+  });
+  const attr=Element.prototype.setAttribute,ins=Element.prototype.insertAdjacentHTML;
+  const html=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  Object.defineProperty(Element.prototype,'innerHTML',{...html,set(value){html.set.call(this,markup(value))}});
+  Element.prototype.insertAdjacentHTML=function(pos,value){return ins.call(this,pos,markup(value))};
+  Element.prototype.setAttribute=function(name,value){return attr.call(this,name,['src','href','style'].includes(name)?expand(value):value)};
+  const src=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+  Object.defineProperty(HTMLImageElement.prototype,'src',{...src,set(value){src.set.call(this,expand(value))}});
+  // The transferred preview owns an ephemeral store even when embedded in another site's origin.
+  function memory(){const vals=new Map();return {get length(){return vals.size},key:i=>Array.from(vals.keys())[i]??null,setItem(k,v){vals.set(String(k),String(v))},getItem:k=>vals.get(String(k))??null,removeItem:k=>vals.delete(String(k)),clear:()=>vals.clear()}}
+  // Only this standalone file owns this namespace. Never clear the host origin.
+  let durable=false;
+  const prefix='kitchen-v38:'+location.pathname+':';
+  function scopedStore(native){
+   const keys=()=>Object.keys(native).filter(k=>k.startsWith(prefix));
+   return {get length(){return keys().length},key:i=>keys()[i]?.slice(prefix.length)??null,
+    getItem:k=>native.getItem(prefix+k),setItem:(k,v)=>native.setItem(prefix+k,v),
+    removeItem:k=>native.removeItem(prefix+k),clear:()=>keys().forEach(k=>native.removeItem(k))};
+  }
+  for(const key of ['localStorage','sessionStorage']){
+   let storage=memory();
+   if(window.self===window.top&&location.protocol==='file:'){
+    try{const scoped=scopedStore(window[key]);scoped.setItem('_probe','1');scoped.removeItem('_probe');storage=scoped;if(key==='localStorage')durable=true;}catch{}
+   }
+   Object.defineProperty(window,key,{configurable:true,value:storage});
+  }
+  window.KitchenLocalSession={durable,clearGame(){localStorage.clear();sessionStorage.clear()}};
+  let virtualRoute=null;
+  window.previewRoute=()=>virtualRoute??location.hash;
+  window.previewHistory=Object.fromEntries(['replaceState','pushState'].map(key=>[key,(state,title,url)=>{
+   const requested=String(url).includes('#')?'#'+String(url).split('#').at(-1):'';
+   if(location.protocol==='about:'||window.self!==window.top){virtualRoute=requested;return}
+   try{history[key](state,title,url);virtualRoute=null}catch{virtualRoute=requested}
+  }]));
+  window.addEventListener('hashchange',()=>{virtualRoute=null},true);
+  function node(tag, text, cls) {
+   const el=document.createElement(tag);
+   if(text!=null)el.textContent=text;
+   if(cls)el.className=cls;
+   return el;
+  }
+  function button(name,click) {
+   const b=node('button',name);b.type='button';b.addEventListener('click',click);return b;
+  }
+  function reader(title) {
+   const dialog=node('dialog',null,'chat-reading'),header=node('header'),body=node('div');
+   dialog.setAttribute('aria-label',title);
+   header.append(node('strong',title),button('关闭',()=>dialog.close()));
+   dialog.append(header,body);document.body.append(dialog);
+   dialog.onclose=()=>dialog.remove();dialog.showModal();
+   return {dialog,header,body};
+  }
+  function showArtbook() {
+   const {dialog,body}=reader('菜品图鉴');
+   const seen=new Set(),dishes=[];
+   const fullArt=new Map((window.ART_HERO||[]).map(r=>[r.image,r]));
+   const linked=new Map((window.ART_LIBRARY||[]).map(r=>[r.image,r]));
+   for(const {image,dish} of window.KitchenAssets.artRecipes()) {
+    if(seen.has(image)||(dish.vessel!=='plate'&&!image.startsWith('assets/dishes/film-'))||!images[image])continue;
+    seen.add(image);
+    const slug=image.split('/').pop().replace(/\.webp$/,'');
+    const existing=fullArt.get(image)||linked.get(image);
+    const name=pack.galleryNames[slug]||existing?.name||window.KitchenDesign.makePlan(dish,2).name;
+    dishes.push({name,dish,image:existing?.cutout||image,url:existing?.url});
+   }
+   const sweet=window.KitchenSweetRecipes;
+   const sweets=sweet?Object.entries(sweet.bases).map(([id,base])=>{
+    const spec=sweet.fresh(id);
+    return {name:base.name,dish:sweet.dish(spec,'guide-'+id),spec};
+   }):[];
+   function art(row) {
+    if(!row.spec){const im=node('img');im.loading='lazy';im.decoding='async';im.src=row.image;im.alt=row.name;return im;}
+    const frame=node('span');frame.innerHTML=window.KitchenSweetStudio.art(row.spec);return frame;
+   }
+   function list() {
+    body.replaceChildren(node('h2','本期图鉴'),node('p','单文件收录 '+dishes.length+' 道整盘、汤饮成品和 '+sweets.length+' 款甜品。选择成品可查看材料与做法。'));
+    for(const [title,rows] of [['整盘菜与汤饮',dishes],['甜品台',sweets]]){
+     if(!rows.length)continue;
+     body.append(node('h3',title));
+     const grid=node('div',null,'chat-plates');
+     for(const row of rows){
+      const b=button('',()=>detail(row,b));b.className='chat-card';b.setAttribute('aria-label',row.name);
+      b.append(art(row),node('span',row.name));grid.append(b);
+     }
+     body.append(grid);
+    }
+    dialog.scrollTop=0;
+   }
+   function detail(row, card) {
+    const heading=node('h2',row.name);
+    const back=button('返回图鉴',()=>{list();[...body.querySelectorAll('.chat-card')].find(b=>b.getAttribute('aria-label')===card.getAttribute('aria-label'))?.focus();});
+    const hero=node('div',null,'chat-recipe-art');hero.append(art(row));
+    const plan=window.KitchenDesign.makePlan(row.dish,2);
+    body.replaceChildren(back,heading,hero,node('h3','材料用量'),node('p',plan.groceries.map(g=>g.name+' '+g.qty+g.unit).join('、')));
+    if(!row.spec){
+     const labels=row.dish.items.map(i=>{
+      const g=window.KitchenDesign.ingredients[i.id];
+      return [g.name,g.cuts.find(c=>c.id===i.cut)?.name,g.methods.find(m=>m.id===i.method)?.name].filter(Boolean).join(' · ');
+     });
+     body.append(node('p',labels.join(' ／ ')));
+    }
+    body.append(node('h3','制作步骤'));const ol=node('ol');
+    for(const step of plan.steps){const li=node('li');li.append(node('strong',step.title),node('p',step.text));ol.append(li);}
+    body.append(ol);
+    if(row.url){const read=node('a','读原食谱');read.href=row.url;body.append(read);}
+    for(const line of plan.advice||[])if(typeof line==='string')body.append(node('p',line));
+    if(plan.source){
+     const ref=node('a','配方参考 · '+plan.source.author+' · '+plan.source.title);
+     ref.href=plan.source.url;ref.target='_blank';ref.rel='noopener noreferrer';body.append(ref);
+     const notes=node('div');notes.innerHTML=window.KitchenSweetStudio.communityReferences(plan.source);body.append(notes);
+    }
+    dialog.scrollTop=0;back.focus();
+   }
+   list();
+  }
+  document.addEventListener('click',e=>{
+   const a=e.target.closest('a[href]');if(!a)return;
+   const rawLink=a.getAttribute('href')||'';
+   if(rawLink.startsWith('data:'))return;
+   let link;try{link=decodeURI(rawLink);}catch{return;}
+   if(!link.includes('菜品图鉴.html')&&!link.includes('knowledge/recipes/')&&!link.includes('source-notes.html'))return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(link.includes('菜品图鉴.html')){showArtbook();return;}
+   const [path,fragment]=link.split('#'),source=path.endsWith('source-notes.html');
+   const article=source?pack.sourceNotes:pack.recipes[path.split('/').at(-1)];
+   const {body}=reader(source?'厨房资料摘记':'本地食谱');
+   if(article){body.innerHTML=article;if(fragment)body.querySelector('#'+CSS.escape(fragment))?.scrollIntoView();}
+   else body.append(node('p','当前预览没有收录这条资料。'));
+  },true);
+  progress(90,'马上出锅…',1000);
+  await paint();
+  const style=document.createElement('style');style.textContent=expand(pack.css);document.head.append(style);
+  document.getElementById('kitchen-preview').remove();
+  for(const source of pack.scripts){const s=document.createElement('script');s.textContent=source;document.body.append(s);s.remove()}
+  if(!window.KitchenRoom)throw Error('案板未就绪');
+  progress(100,'开饭咯！',700);
+  await presentation;
+  note.classList.add('ready');
+  await hold(350);
+  note.remove();
+ }catch(error){note.classList.remove("ready");document.body.append(note);note.textContent='预览未能启动。请用支持 JavaScript 和 gzip 解压的近期浏览器打开这个 HTML。';console.error(error)}
+})();
+</script></body></html>

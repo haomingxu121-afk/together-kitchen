@@ -1,0 +1,137 @@
+{
+  "memoryBubbles": [
+    {
+      "trigger": "diary_lighter",
+      "lines": [
+        "上次你说偏咸，今天生抽先少放半勺？",
+        "记得你爱吃淡一点，这盘咱们轻手调。"
+      ]
+    },
+    {
+      "trigger": "garden_harvest",
+      "lines": [
+        "刚摘的上海青还水灵着，今晚清炒还是白灼？",
+        "院子里刚收的青菜，下锅前不用焯太久。"
+      ]
+    },
+    {
+      "trigger": "late_night",
+      "lines": [
+        "这么晚还没吃呀，做碗热汤很快的。",
+        "夜深了，简单热口舒服的，我陪你。"
+      ]
+    },
+    {
+      "trigger": "simmer_wait",
+      "lines": [
+        "汤先咕嘟着，咱们趁空把下一道炒了吧。",
+        "这锅还得等一会儿，可以先备另一道菜。"
+      ]
+    },
+    {
+      "trigger": "challenge_thunder",
+      "lines": [
+        "这一口把我雷得清醒了，真要拿去案板试？",
+        "味道太有冲击力了，我先喝口水缓一缓。"
+      ]
+    }
+  ],
+  "substitutions": [
+    {
+      "missing": "料酒",
+      "use": "葱姜水或少许啤酒",
+      "ratio": "等量替换（啤酒减半）",
+      "tasteNote": "葱姜水去腥更温和不带酒香；啤酒会留一点麦芽回甘，收汁要多煮半分钟。",
+      "sourceType": "kitchen"
+    },
+    {
+      "missing": "豆瓣酱",
+      "use": "香菇酱",
+      "ratio": "1:1 替换，另补少量盐",
+      "tasteNote": "咸度和辣度都会明显下降，少了豆瓣发酵酱香但多了菌菇鲜味，想要辣味需另加辣椒。",
+      "sourceType": "kitchen"
+    },
+    {
+      "missing": "小米辣",
+      "use": "干辣椒或一勺香菇酱",
+      "ratio": "1 根小米辣 ≈ 半段干辣椒 / 1 小勺香菇酱",
+      "tasteNote": "干辣椒偏香辣干爽、少了鲜辣劲；换香菇酱则转为醇香微辣，辣度大幅降低。",
+      "sourceType": "kitchen"
+    },
+    {
+      "missing": "蚝油",
+      "use": "生抽加少许白糖",
+      "ratio": "1 勺蚝油 ≈ 1 勺生抽 + 1/4 小勺白糖",
+      "tasteNote": "鲜厚度和微稠挂汁感会变轻，咸味更直接，少了蚝油特有的复合海鲜香。",
+      "sourceType": "kitchen"
+    },
+    {
+      "missing": "冰糖",
+      "use": "白砂糖",
+      "ratio": "等量替换",
+      "tasteNote": "甜度更直白锋利，用于炒糖色或红烧时，成菜的红亮光泽度会略逊于冰糖。",
+      "sourceType": "kitchen"
+    },
+    {
+      "missing": "陈醋",
+      "use": "米醋或白醋",
+      "ratio": "1 勺陈醋 ≈ 2/3 勺米醋 / 半勺白醋",
+      "tasteNote": "少了谷物陈酿的醇厚香气，酸味会更尖锐清亮，出锅前沿着锅边少淋一点即可。",
+      "sourceType": "kitchen"
+    },
+    {
+      "missing": "玉米淀粉",
+      "use": "土豆淀粉或少量低筋面粉",
+      "ratio": "1:1 替换（面粉减半）",
+      "tasteNote": "土豆淀粉勾芡冷却后更易返稀；面粉挂糊更厚实，汤汁透明度会下降、口感偏绵。",
+      "sourceType": "kitchen"
+    },
+    {
+      "missing": "大蒜",
+      "use": "洋葱碎或大葱白",
+      "ratio": "2 瓣蒜 ≈ 1 汤匙洋葱碎或 2 段葱白",
+      "tasteNote": "辛香穿透力明显变弱，风味从浓郁蒜香转为清甜葱香，更适合清淡口。",
+      "sourceType": "kitchen"
+    }
+  ],
+  "uiCopy": {
+    "schoolSwitch": {
+      "entryButton": "切换做法流派",
+      "panelTitle": "不同做法对比",
+      "dimensions": {
+        "order": "下锅顺序",
+        "seasoning": "调料差异",
+        "texture": "成菜口感",
+        "duration": "预计耗时"
+      },
+      "applyButton": "改用这一版",
+      "appliedToast": "已切换做法，案板与本餐计划已同步更新"
+    },
+    "substitute": {
+      "entryButton": "家里没有",
+      "panelTitle": "按手头食材平替",
+      "tasteNoteLabel": "风味变化提示",
+      "confirmButton": "就用这个替换",
+      "swappedTag": "已按我家冰箱平替"
+    },
+    "writeBack": {
+      "cardTitle": "我的这一版",
+      "originCol": "参考原版",
+      "mineCol": "我的调整",
+      "diffEmpty": "完全按原方完成",
+      "challengeCtaTitle": "发给朋友盲猜",
+      "challengeCtaDesc": "生成一张盲猜挑战码，看看朋友能不能还原你调出的这一盘（只核对调料种类，不扣勺数分）。",
+      "copyCodeButton": "复制盲猜挑战码"
+    },
+    "demo": {
+      "routeTitle": "快速体验路线",
+      "steps": [
+        "1. 导入一桌两菜一汤，体验本餐计划并行跟做与演示快进",
+        "2. 去菜园收一把已成熟的上海青，顺手逛小铺给看山换装",
+        "3. 玩一局预置的蒜香烧豆角盲猜，试着还原这盘调料组合"
+      ],
+      "blindGuessTitle": "蒜香烧豆角 · 盲猜还原",
+      "blindGuessDesc": "从空案板开始试着还原这一盘蒜香烧豆角。提交后会告诉你相似度与调整方向，只看调料种类、不扣勺数分。"
+    }
+  }
+}
