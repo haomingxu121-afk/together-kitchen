@@ -1,0 +1,58 @@
+/* Hand off the basket when only the height of its compact toolbar remains. */
+[data-board-shelf] > .shelf-sentinel,
+html.ga-theme [data-board-shelf] > .shelf-sentinel {
+  inset: auto 0 var(--shelf-dock-height, 44px);
+}
+
+[data-board-shelf][inert] {
+  visibility: hidden;
+}
+
+/* Short recipes still need enough scroll range to bring their editor into view. */
+@media (min-width: 761px) and (min-height: 501px) {
+  .board-main:has(.board-picked-chip) > .board-work-area {
+    min-block-size: calc(100svh - var(--live-tray-height, 0px) - 36px);
+  }
+}
+
+/* A selection has two separate actions: edit the ingredient or take it out. */
+.board-picked .picked-pill {
+  display:inline-flex; flex:none; align-items:stretch; border:1px solid #c8cbb4;
+  border-radius:999px; background:#fcfaee; color:#374b35;
+}
+.board-picked .picked-pill:has([aria-pressed="true"]) {background:#e9efdb;border-color:#69865c;}
+.board-picked .picked-pill button {
+  flex:none; display:inline-flex; align-items:center; justify-content:center;
+  border:0; background:transparent; color:inherit; margin:0; box-shadow:none;
+}
+.board-picked .picked-pill .board-picked-chip {
+  gap:4px; padding:0 5px 0 7px; min-height:34px; border-radius:999px 0 0 999px;
+}
+.board-picked .picked-remove {
+  padding:0; width:34px; min-height:34px; border-radius:0 999px 999px 0;
+}
+.picked-remove span {
+  display:grid; place-items:center; width:21px; height:21px; border-radius:50%; background:#e6e5d5;
+  font: 600 16px/1 system-ui, sans-serif;
+}
+@media (hover:hover) {
+  .picked-remove:hover span {background:#efd6bc;color:#76351d;}
+}
+.board-picked .picked-pill button:focus-visible {outline:2px solid #557049;outline-offset:-2px;}
+.board-picked .picked-pill .picked-remove:disabled {opacity:.45;}
+@media(max-width:760px), (pointer:coarse) {
+  .board-picked .picked-pill button {min-height:44px;}
+  .board-picked .picked-pill .picked-remove {width:44px;}
+  .board-picked {overscroll-behavior-x:contain;}
+}
+
+@media(max-width:760px) {
+  [data-board-shelf] > .board-picked:has(.picked-pill) {
+    display:grid; grid-auto-flow:column; grid-template-rows:auto auto;
+    justify-content:start; gap:3px 5px;
+  }
+  [data-board-shelf] > .board-picked strong {grid-row:1;grid-column:1;justify-self:start;}
+  [data-board-shelf] > .board-picked .picked-pill {grid-row:2;}
+  [data-board-shelf] .picked-pill .board-picked-chip {padding-inline:5px 1px;gap:3px;}
+  [data-board-shelf] .picked-pill .board-picked-chip img {width:20px;height:20px;}
+}

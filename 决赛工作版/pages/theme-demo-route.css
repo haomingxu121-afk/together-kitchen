@@ -1,0 +1,128 @@
+/* 快速体验页。三幅小景沿用厨房、庭院与挑战中的实际素材。 */
+#studio .demo-itinerary {
+  max-width: 1110px;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 50px) clamp(4px, 2vw, 22px) 48px;
+  color: #203e32;
+}
+#studio .route-heading {margin: 0 0 clamp(18px, 3vw, 34px);}
+#studio .route-heading h1 {
+  margin: 0 0 8px;
+  color: #294c3d;
+  font: 650 clamp(30px, 4.2vw, 48px)/1.2 var(--serif);
+}
+#studio .route-heading p {margin: 0; color: #526456; font-size: 15px; line-height: 1.65;}
+#studio .demo-route {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(12px, 1.8vw, 22px);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#studio .demo-route > .route-stop {
+  --route-ink: #754832;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: #fffcf3;
+  border: 1px solid #cfc7ae;
+  border-radius: 18px;
+  box-shadow: 0 3px 0 #d0c9b77a, 0 9px 20px -15px #4a453f66;
+  overflow: hidden;
+}
+#studio .demo-route > .route-harvest {--route-ink: #3c6447;}
+#studio .demo-route > .route-guess {--route-ink: #70485c;}
+#studio .route-art {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  height: clamp(130px, 13vw, 171px);
+  background: #e6c092;
+  border-bottom: 1px solid #cfc7ae;
+}
+#studio .route-art img {display: block; position: absolute; pointer-events: none;}
+#studio .route-art .route-scene {width: 100%; height: 100%; inset: 0; object-fit: cover;}
+#studio .route-kitchen .route-scene {object-position: 48% 79%;}
+#studio .route-plate {right: 9%; bottom: 1%; width: 43%; height: 49%; object-fit: contain; object-position: bottom;}
+#studio .route-harvest .route-scene {object-position: 50% 56%;}
+#studio .route-guess .route-art {
+  background: radial-gradient(ellipse at 56% 91%, #caa98f66 0%, transparent 45%),
+    linear-gradient(164deg, #e2c8b5, #f8eace 58%, #dec6a9);
+}
+#studio .route-pal {left: 13%; bottom: 6%; width: 48%; height: 86%; object-fit: contain; object-position: bottom;}
+#studio .route-beans {right: 11%; bottom: 9%; width: 40%; height: 48%; object-fit: contain; object-position: bottom;}
+#studio .route-copy {display: flex; flex: 1; flex-direction: column; padding: clamp(14px, 1.8vw, 24px);}
+#studio .route-caption {color: var(--route-ink); font: 650 13px/1.5 var(--sans);}
+#studio .route-copy h2 {
+  margin: 5px 0 8px;
+  color: #263f34;
+  font: 650 clamp(20px, 2.1vw, 27px)/1.35 var(--serif);
+}
+#studio .route-copy p {margin: 0; color: #4b564c; font: 400 15px/1.7 var(--sans); overflow-wrap: anywhere;}
+#studio .route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+#studio .route-actions button {margin: 0; min-height: 42px; font: 650 14px/1.4 var(--sans);}
+#studio .route-actions .text-btn {color: #386448; text-decoration: underline; text-underline-offset: 3px; padding-inline: 3px;}
+#studio .route-actions .secondary {color: var(--route-ink); border-color: currentColor; background: #fffaf0;}
+#studio .route-actions button:focus-visible {outline: 3px solid #926a26; outline-offset: 3px;}
+
+@media (max-width: 760px) {
+  #studio .demo-itinerary {padding: 12px 0 24px;}
+  #studio .route-heading {margin-bottom: 15px;}
+  #studio .route-heading h1 {font-size: 29px; margin-bottom: 5px;}
+  #studio .route-heading p {font-size: 14px; max-width: 26em;}
+  #studio .demo-route {grid-template-columns: minmax(0, 1fr); gap: 12px;}
+  #studio .demo-route > .route-stop {display: grid; grid-template-columns: clamp(76px, 22vw, 146px) minmax(0, 1fr); border-radius: 15px;}
+  #studio .route-art {height: auto; border-bottom: 0; border-right: 1px solid #cfc7ae;}
+  #studio .route-kitchen .route-scene {object-position: 63% 50%;}
+  #studio .route-art .route-plate {width: 94%; height: 31%; bottom: 8%; right: 2%;}
+  #studio .route-art .route-pal {width: 89%; height: 66%; bottom: 27%; left: 4%;}
+  #studio .route-art .route-beans {width: 75%; right: 9%; height: 29%; bottom: 3%;}
+  #studio .route-copy {padding: 12px clamp(10px, 3vw, 18px);}
+  #studio .route-caption {font-size: 12px;}
+  #studio .route-copy h2 {font-size: 20px; margin: 3px 0 5px;}
+  #studio .route-copy p {font-size: 13.5px; line-height: 1.55;}
+  #studio .route-actions {padding-top: 8px; gap: 0 8px;}
+  #studio .route-actions button {min-height: 44px; padding: 6px 10px; font-size: 13px;}
+  #studio .route-actions .text-btn {padding-inline: 2px;}
+}
+
+#studio .route-continue {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px;
+  border-top:1px solid #cecab7; margin:16px 0 0; padding:8px 0;
+}
+#studio .route-continue button {min-height:40px; padding:5px 8px;}
+#studio .route-continue [data-do="exitDemo"] {margin-inline-start:auto;}
+
+.next-stop {
+  --next-ink: #254939; --next-paper: #f6f4e4; --next-line: #b9c5a7;
+  box-sizing:border-box; display:flex; align-items:center; flex-wrap:wrap;
+  gap:8px 12px; width:100%; margin:12px 0;
+  padding:10px 14px; background:var(--next-paper); color:var(--next-ink);
+  border:1px solid var(--next-line); border-radius:14px;
+}
+.next-stop > img {width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;}
+#studio .next-stop > p, #diy-score .next-stop > p {
+  flex:1 1 12em; min-width:0; margin:0; color:var(--next-ink); font-size:14px; line-height:1.55;
+}
+#studio .next-stop > button,#diy-score .next-stop > button {
+  flex:0 0 auto; width:auto; margin:0 0 0 auto; padding:6px 12px; min-height:42px;
+  font:650 14px/1.4 var(--sans,sans-serif); background:#315941; color:#fff9ea;
+  border:1px solid #315941; border-radius:10px; cursor:pointer;
+}
+#studio .gd-detail > .next-stop {margin:0; padding:0; background:transparent; border:0;--next-ink:var(--ink,#254939);}
+@media(max-width:460px){
+  .next-stop {display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;}
+  .next-stop > button {grid-column:2;justify-self:start;}
+  #studio .next-stop > button,#diy-score .next-stop > button {margin:0;min-height:44px;}
+}
